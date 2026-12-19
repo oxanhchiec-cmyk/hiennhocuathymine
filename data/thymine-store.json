@@ -10,7 +10,11 @@
     "introGuideTitle": "Hướng dẫn dạo chơi web",
     "introGuideBody": "Chạm vào từng tấm ảnh dán để mở hồ sơ đầy đủ, lọc nhanh theo thẻ hoặc tìm tên nhân vật. Nhấn trái tim để lưu nhân vật yêu thích (đồng bộ theo wifi/IP máy). Ghé góc Share Idea để gửi ý tưởng cho Thymine và chọn dù cho bé thỏ nếu hôm nay chưa biết gặp ai nhé.",
     "introThymineTitle": "Đôi lời về char nhà Thymine",
-    "introThymineBody": "- Thymine có sử dụng AI để hỗ trợ một phần\n- Các char nhà Thymine có cả NSFW và SFW contents\n- Thymine luôn muốn tạo ra thật nhiều thể loại đa dạng, vậy nên bạn cũng có thể góp idea cho Thymine nhé ╰(⸝⸝⸝´꒳`⸝⸝⸝)╯"
+    "introThymineBody": "- Thymine có sử dụng AI để hỗ trợ một phần\n- Các char nhà Thymine có cả NSFW và SFW contents\n- Thymine luôn muốn tạo ra thật nhiều thể loại đa dạng, vậy nên bạn cũng có thể góp idea cho Thymine nhé ╰(⸝⸝⸝´꒳`⸝⸝⸝)╯",
+    "shareIdeaTitle": "Share Idea",
+    "shareIdeaSubtitle": "Góc chia sẻ ý tưởng và những điều bạn muốn Thymine thực hiện · Không cần đăng nhập, đồng bộ trực tiếp, bạn tự xóa được ghi chú của IP/wifi mình.",
+    "tipsTitle": "Kho Tips & Lệnh Hỗ Trợ",
+    "tipsSubtitle": "Góp nhặt mẹo nhỏ giúp câu chuyện nhập vai của bạn thêm mượt mà và giàu cảm xúc."
   },
   "characters": [
     {
