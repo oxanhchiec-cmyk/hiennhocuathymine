@@ -1,0 +1,6 @@
+{
+  "name": "Hiên Nhỏ của Thymine",
+  "description": "Góc sổ dán scrapbook xanh mint thơ mộng lưu giữ hồ sơ nhân vật, diễn đàn giao lưu, góc nhạc đĩa than và kho tips chơi char của nhà Thymine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

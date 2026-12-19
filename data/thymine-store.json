@@ -1,0 +1,122 @@
+{
+  "siteConfig": {
+    "brandTitle": "Hiên Nhỏ của Thymine",
+    "headerSubtitle": "Góc sổ dán lưu giữ hồ sơ nhân vật",
+    "footerNote": "Góc nhỏ của Thymine · Nơi những bé bot đáng yêu chờ bạn ghé chơi",
+    "discordUrl": "",
+    "pageUrl": "",
+    "introGgaiTitle": "Đôi lời về cách roleplay AI",
+    "introGgaiBody": "Bước 1: Lấy link (có thể dán trên google hoặc ấn trực tiếp vào link)\nBước 2: Điền hồ sơ user và ấn Run\nBước 3: Và cuối cùng hãy cùng tận hưởng những khoảnh khắc bên char. Chúc bạn có trải nghiệm tốt!",
+    "introGuideTitle": "Hướng dẫn dạo chơi web",
+    "introGuideBody": "Chạm vào từng tấm ảnh dán để mở hồ sơ đầy đủ, lọc nhanh theo thẻ hoặc tìm tên nhân vật. Nhấn trái tim để lưu nhân vật yêu thích (đồng bộ theo wifi/IP máy). Ghé góc Share Idea để gửi ý tưởng cho Thymine và chọn dù cho bé thỏ nếu hôm nay chưa biết gặp ai nhé.",
+    "introThymineTitle": "Đôi lời về char nhà Thymine",
+    "introThymineBody": "- Thymine có sử dụng AI để hỗ trợ một phần\n- Các char nhà Thymine có cả NSFW và SFW contents\n- Thymine luôn muốn tạo ra thật nhiều thể loại đa dạng, vậy nên bạn cũng có thể góp idea cho Thymine nhé ╰(⸝⸝⸝´꒳`⸝⸝⸝)╯"
+  },
+  "characters": [
+    {
+      "id": "char-3a1e3372-3bd8-4c31-9484-9a0f97d81c82",
+      "name": "Thừa Duẫn Du",
+      "shortDescription": "Cái đèo mẹ...lỡ ship lộn cho con nhỏ mình ghét bộ đồ lót tặng crush rồi?",
+      "fullDescription": "Nhờ hội anh em gửi quà cho cờ rút ai ngờ bọn nó gửi lộn cho user mà đã đưa nhầm thì thôi đi đằng này món quà ấy còn là đồ l/ó/t?! Hội ae kiến tạo quá dữ",
+      "avatarUrl": "/api/uploads/f87813a4-4bec-4c53-9aae-ecf2002894a9.jpg",
+      "tags": [
+        "Hiện đại",
+        "Oan gia ngõ hẹp",
+        "Char có crush",
+        "Hài hước"
+      ],
+      "plotUrl": "https://www.facebook.com/share/p/18kQGCq8ex/",
+      "characterUrl": "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221MwH0w3NucASSGMjRdxh82jKZEkOwNqSG%22%5D,%22action%22:%22open%22,%22userId%22:%22111101437017172701060%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing",
+      "linkLabel": "Gặp gỡ nhân vật",
+      "isPrivate": false,
+      "lockTitle": "",
+      "lockHint": "",
+      "lockPassSalt": "",
+      "lockPassHash": "",
+      "clicks": 2,
+      "createdAt": "2026-12-19T11:40:08.280Z",
+      "comments": []
+    }
+  ],
+  "announcements": [
+    {
+      "id": "ann-welcome",
+      "title": "Chào mừng bạn ghé Hiên Nhỏ của Thymine",
+      "content": "Chúc bạn có những phút giây thật thư giãn bên cuốn sổ dán nhỏ xinh này. Bật nhạc nhẹ, dạo quanh xem hồ sơ và để lại vài dòng cảm nhận nhé.",
+      "createdAt": "2026-12-19T10:42:34.713Z"
+    }
+  ],
+  "tags": [
+    "Hiện đại",
+    "Oan gia ngõ hẹp",
+    "Char có crush",
+    "Hài hước"
+  ],
+  "tracks": [
+    {
+      "id": "track-builtin-1",
+      "title": "Mưa phùn trên lá sen",
+      "artist": "Góc nhạc Thymine",
+      "sourceType": "builtin",
+      "url": "lotus-rain",
+      "addedBy": "admin",
+      "createdAt": "2026-12-19T10:42:34.713Z"
+    },
+    {
+      "id": "track-builtin-2",
+      "title": "Hộp nhạc màu xanh mint",
+      "artist": "Góc nhạc Thymine",
+      "sourceType": "builtin",
+      "url": "mint-musicbox",
+      "addedBy": "admin",
+      "createdAt": "2026-12-19T10:42:34.713Z"
+    },
+    {
+      "id": "track-builtin-3",
+      "title": "Trà chiều bên hiên nhà",
+      "artist": "Góc nhạc Thymine",
+      "sourceType": "builtin",
+      "url": "evening-tea",
+      "addedBy": "admin",
+      "createdAt": "2026-12-19T10:42:34.713Z"
+    }
+  ],
+  "topics": [],
+  "tips": [
+    {
+      "id": "tip-1",
+      "category": "tip",
+      "title": "Giữ nhịp hội thoại tự nhiên và sâu sắc",
+      "content": "Hãy mô tả xen kẽ hành động nhỏ, ánh mắt và bầu không khí xung quanh để nhân vật phản hồi giàu cảm xúc hơn thay vì chỉ nói thoại ngắn.",
+      "code": "",
+      "createdAt": "2026-12-19T10:42:34.713Z"
+    },
+    {
+      "id": "tip-2",
+      "category": "tip",
+      "title": "Tóm tắt lại cốt truyện sau mỗi chương dài",
+      "content": "Khi cuộc trò chuyện kéo dài, hãy chèn một đoạn ghi nhớ ngắn về địa điểm, mối quan hệ hiện tại và chi tiết quan trọng để nhân vật không quên bối cảnh.",
+      "code": "",
+      "createdAt": "2026-12-19T10:42:34.713Z"
+    },
+    {
+      "id": "cmd-1",
+      "category": "command",
+      "title": "Gợi ý chuyển cảnh mượt mà",
+      "content": "Dùng khi muốn sang ngày mới hoặc đổi địa điểm mà vẫn giữ mạch cảm xúc.",
+      "code": "[OOC: Hãy chuyển cảnh sang buổi sáng hôm sau tại quán trà nhỏ, giữ nguyên tính cách và mạch truyện trước đó.]",
+      "createdAt": "2026-12-19T10:42:34.713Z"
+    },
+    {
+      "id": "cmd-2",
+      "category": "command",
+      "title": "Mở rộng nội tâm nhân vật",
+      "content": "Dùng khi muốn câu trả lời dài hơn, miêu tả chi tiết suy nghĩ và cử chỉ.",
+      "code": "[OOC: Viết chi tiết hơn về biểu cảm, hành động và suy nghĩ thầm kín của nhân vật trong phân cảnh này.]",
+      "createdAt": "2026-12-19T10:42:34.713Z"
+    }
+  ],
+  "favoritesByIp": {},
+  "visits": 12,
+  "adminAuth": null
+}

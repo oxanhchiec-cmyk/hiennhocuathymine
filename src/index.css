@@ -1,0 +1,451 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Pacifico", "Mali", cursive;
+  --font-cute: "Mali", "Itim", cursive;
+  --font-note: "Itim", "Mali", cursive;
+  --font-body: "Nunito", "Quicksand", sans-serif;
+
+  --color-mint-paper: #CDEBD6;
+  --color-lime-soft: #B9DC9A;
+  --color-meadow: #8DBB74;
+  --color-moss: #5E8C4E;
+  --color-moss-deep: #3F6B3A;
+  --color-ink-moss: #34543A;
+  --color-cream-paper: #FBF3EA;
+  --color-lotus-pink: #F2A7C3;
+  --color-blush-pink: #F8D6E0;
+  --color-butter: #F5E7A8;
+}
+
+:root {
+  --bg-page: #eef7f0;
+  --paper-cream: #fbf3ea;
+  --paper-surface: #fffaf3;
+  --ink: #34543a;
+  --ink-soft: #4e6f53;
+  --grid-line: rgba(94, 140, 78, 0.16);
+  --shadow-paper: 0 8px 20px rgba(52, 84, 58, 0.14), 0 2px 6px rgba(52, 84, 58, 0.08);
+  --shadow-polaroid: 0 10px 24px rgba(52, 84, 58, 0.16), 0 2px 5px rgba(52, 84, 58, 0.1);
+}
+
+.dark {
+  --bg-page: #132016;
+  --paper-cream: #1c2e20;
+  --paper-surface: #233828;
+  --ink: #edf6ee;
+  --ink-soft: #b8d3bc;
+  --grid-line: rgba(205, 235, 214, 0.09);
+  --shadow-paper: 0 10px 26px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-polaroid: 0 12px 28px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-body);
+    font-size: 16px;
+    color: var(--ink);
+    background-color: var(--bg-page);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+  }
+}
+
+/* --- Scrapbook Paper & Fabric Textures (Pure CSS Gradients) --- */
+.paper-grid {
+  background-color: var(--paper-cream);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.desk-stripes {
+  background-color: #f3f9f3;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(205, 235, 214, 0.55) 0px,
+    rgba(205, 235, 214, 0.55) 28px,
+    rgba(248, 214, 224, 0.32) 28px,
+    rgba(248, 214, 224, 0.32) 56px,
+    rgba(251, 243, 234, 0.85) 56px,
+    rgba(251, 243, 234, 0.85) 84px
+  );
+}
+.dark .desk-stripes {
+  background-color: #142217;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(42, 68, 48, 0.55) 0px,
+    rgba(42, 68, 48, 0.55) 28px,
+    rgba(78, 52, 64, 0.24) 28px,
+    rgba(78, 52, 64, 0.24) 56px,
+    rgba(22, 36, 25, 0.9) 56px,
+    rgba(22, 36, 25, 0.9) 84px
+  );
+}
+
+.board-polka {
+  background-color: #fbf3ea;
+  background-image:
+    radial-gradient(rgba(242, 167, 195, 0.42) 3.5px, transparent 3.8px),
+    radial-gradient(rgba(141, 187, 116, 0.36) 3.5px, transparent 3.8px);
+  background-size: 36px 36px;
+  background-position: 0 0, 18px 18px;
+}
+.dark .board-polka {
+  background-color: #17271b;
+  background-image:
+    radial-gradient(rgba(242, 167, 195, 0.16) 3.5px, transparent 3.8px),
+    radial-gradient(rgba(185, 220, 154, 0.14) 3.5px, transparent 3.8px);
+  background-size: 36px 36px;
+  background-position: 0 0, 18px 18px;
+}
+
+.fabric-gingham {
+  background-color: #eaf5ed;
+  background-image:
+    linear-gradient(90deg, rgba(141, 187, 116, 0.34) 50%, transparent 50%),
+    linear-gradient(rgba(141, 187, 116, 0.34) 50%, transparent 50%);
+  background-size: 16px 16px;
+}
+.dark .fabric-gingham {
+  background-color: #203425;
+  background-image:
+    linear-gradient(90deg, rgba(141, 187, 116, 0.18) 50%, transparent 50%),
+    linear-gradient(rgba(141, 187, 116, 0.18) 50%, transparent 50%);
+  background-size: 16px 16px;
+}
+
+.fabric-polka-green {
+  background-color: #cdebd6;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.72) 2.5px, transparent 2.8px);
+  background-size: 14px 14px;
+}
+.dark .fabric-polka-green {
+  background-color: #243c29;
+  background-image: radial-gradient(rgba(205, 235, 214, 0.22) 2.5px, transparent 2.8px);
+  background-size: 14px 14px;
+}
+
+.washi-tape {
+  background-color: rgba(255, 255, 255, 0.85);
+  background-image:
+    linear-gradient(90deg, rgba(94, 140, 78, 0.38) 50%, transparent 50%),
+    linear-gradient(rgba(141, 187, 116, 0.34) 50%, transparent 50%);
+  background-size: 10px 10px;
+  box-shadow: 0 2px 6px rgba(52, 84, 58, 0.14);
+  opacity: 0.92;
+  clip-path: polygon(
+    0% 6%, 4% 0%, 96% 2%, 100% 8%,
+    98% 28%, 100% 50%, 97% 72%, 100% 94%,
+    96% 100%, 4% 98%, 0% 92%, 3% 70%, 0% 48%, 2% 24%
+  );
+}
+.dark .washi-tape {
+  background-color: rgba(45, 72, 51, 0.88);
+  background-image:
+    linear-gradient(90deg, rgba(205, 235, 214, 0.22) 50%, transparent 50%),
+    linear-gradient(rgba(141, 187, 116, 0.22) 50%, transparent 50%);
+}
+
+.washi-pink {
+  background-color: rgba(248, 214, 224, 0.86);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(242, 167, 195, 0.45) 0px,
+    rgba(242, 167, 195, 0.45) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  box-shadow: 0 2px 6px rgba(52, 84, 58, 0.12);
+  clip-path: polygon(0% 8%, 99% 0%, 97% 50%, 100% 96%, 2% 100%, 0% 52%);
+}
+.dark .washi-pink {
+  background-color: rgba(114, 70, 88, 0.82);
+}
+
+.washi-butter {
+  background-color: rgba(245, 231, 168, 0.88);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.65) 1.5px, transparent 1.8px);
+  background-size: 9px 9px;
+  box-shadow: 0 2px 6px rgba(52, 84, 58, 0.12);
+  clip-path: polygon(1% 4%, 99% 0%, 98% 48%, 100% 94%, 0% 100%, 2% 52%);
+}
+.dark .washi-butter {
+  background-color: rgba(112, 102, 58, 0.82);
+}
+
+/* Lace scalloped vertical edge */
+.lace-edge-right {
+  background-image: radial-gradient(circle at 0 8px, transparent 6px, #fffaf3 6.5px);
+  background-size: 12px 16px;
+}
+.dark .lace-edge-right {
+  background-image: radial-gradient(circle at 0 8px, transparent 6px, #2b4530 6.5px);
+}
+
+/* Perforated postage stamp edge */
+.stamp-frame {
+  background-color: var(--paper-surface);
+  padding: 6px;
+  box-shadow: var(--shadow-paper);
+  background-image:
+    radial-gradient(circle at 0 50%, transparent 4px, currentColor 4.5px),
+    radial-gradient(circle at 100% 50%, transparent 4px, currentColor 4.5px);
+  border: 2px dashed rgba(94, 140, 78, 0.45);
+}
+
+/* Torn paper card look */
+.torn-paper-card {
+  position: relative;
+  background-color: var(--paper-cream);
+  box-shadow: var(--shadow-paper);
+  border: 1.5px solid rgba(94, 140, 78, 0.2);
+}
+.dark .torn-paper-card {
+  border-color: rgba(205, 235, 214, 0.18);
+}
+
+/* Scalloped cloud label like "NOTES" */
+.cloud-label {
+  border: 2.5px dashed #8dbb74;
+  border-radius: 9999px;
+  background-color: #fffaf3;
+  box-shadow: 0 4px 12px rgba(52, 84, 58, 0.1);
+}
+.dark .cloud-label {
+  background-color: #243929;
+  border-color: #8dbb74;
+}
+
+/* Polaroid character card */
+.polaroid-card {
+  background-color: #fffdf9;
+  box-shadow: var(--shadow-polaroid);
+  border: 1px solid rgba(52, 84, 58, 0.08);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+}
+.dark .polaroid-card {
+  background-color: #253b2b;
+  border-color: rgba(205, 235, 214, 0.14);
+}
+.polaroid-card:hover {
+  transform: translateY(-6px) rotate(0deg) scale(1.015) !important;
+  box-shadow: 0 16px 30px rgba(52, 84, 58, 0.22);
+}
+.dark .polaroid-card:hover {
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+}
+
+/* Tactile button / fabric button */
+.fabric-btn {
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease, background-color 160ms ease;
+  box-shadow: 0 3px 0 rgba(52, 84, 58, 0.24), 0 5px 12px rgba(52, 84, 58, 0.12);
+}
+.fabric-btn:active {
+  transform: translateY(2px) scale(0.98);
+  box-shadow: 0 1px 0 rgba(52, 84, 58, 0.24);
+}
+
+/* Wax / ink stamp button */
+.stamp-seal-btn {
+  border-radius: 9999px;
+  border: 3px dashed rgba(251, 243, 234, 0.85);
+  box-shadow:
+    inset 0 0 0 4px rgba(63, 107, 58, 0.8),
+    0 6px 18px rgba(52, 84, 58, 0.28);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
+}
+.stamp-seal-btn:active {
+  transform: scale(0.93) rotate(-4deg);
+}
+
+/* Soft glow in dark mode for lotus/flowers */
+.dark .flower-glow {
+  filter: drop-shadow(0 0 8px rgba(248, 214, 224, 0.45));
+}
+
+/* --- Animations --- */
+@keyframes vinylSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-vinyl {
+  animation: vinylSpin 7s linear infinite;
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1deg);
+  }
+}
+.animate-float-gentle {
+  animation: floatGentle 4.2s ease-in-out infinite;
+}
+
+@keyframes sparkleFade {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.1) rotate(90deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(180deg);
+  }
+}
+.animate-sparkle {
+  animation: sparkleFade 1.2s ease-out forwards;
+}
+
+@keyframes pageFlipIn {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-8deg) translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0deg) translateY(0) scale(1);
+  }
+}
+.animate-page-flip {
+  animation: pageFlipIn 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes stampThud {
+  0% {
+    transform: scale(1.35) rotate(-12deg);
+    opacity: 0.7;
+  }
+  55% {
+    transform: scale(0.9) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-4deg);
+    opacity: 1;
+  }
+}
+.animate-stamp-thud {
+  animation: stampThud 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bunnyHopRun {
+  0% {
+    transform: translateX(0) translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateX(35px) translateY(-18px) rotate(6deg);
+  }
+  50% {
+    transform: translateX(85px) translateY(0) rotate(-3deg);
+  }
+  75% {
+    transform: translateX(145px) translateY(-22px) rotate(8deg);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(220px) translateY(-6px) rotate(10deg);
+    opacity: 0;
+  }
+}
+.animate-bunny-run {
+  animation: bunnyHopRun 1.35s cubic-bezier(0.45, 0, 0.75, 0.5) forwards;
+}
+
+@keyframes stickerSlap {
+  0% {
+    opacity: 0;
+    transform: scale(1.45) rotate(-10deg) translateY(-18px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.97) rotate(2deg) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-1.5deg) translateY(0);
+  }
+}
+.animate-sticker-slap {
+  animation: stickerSlap 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes scrollUpTicker {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+.animate-scroll-up {
+  animation: scrollUpTicker 14s linear infinite;
+}
+.animate-scroll-up:hover {
+  animation-play-state: paused;
+}
+
+@keyframes gentlePop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.animate-gentle-pop {
+  animation: gentlePop 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-vinyl,
+  .animate-float-gentle,
+  .animate-scroll-up,
+  .animate-sparkle,
+  .animate-page-flip,
+  .animate-bunny-run,
+  .animate-sticker-slap,
+  .animate-stamp-thud {
+    animation: none !important;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(94, 140, 78, 0.35);
+  border-radius: 999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(185, 220, 154, 0.25);
+}
