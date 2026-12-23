@@ -211,7 +211,7 @@ export function ForumBoard({ topics, siteConfig, adminToken, onRefresh }: ForumB
               maxLength={50}
               value={authorName}
               onChange={(e) => setAuthorName(e.target.value)}
-              placeholder="Tên hiển thị của bạn"
+              placeholder="Tên hiển thị của cậu"
               className="min-h-[46px] rounded-xl border border-[#8DBB74]/50 bg-white px-4 text-base text-[#34543A] focus:outline-none focus:ring-2 focus:ring-[#5E8C4E] dark:bg-[#1c2e20] dark:text-[#EDF6EE]"
             />
             <input
@@ -220,7 +220,7 @@ export function ForumBoard({ topics, siteConfig, adminToken, onRefresh }: ForumB
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Tiêu đề idea hoặc chủ đề bạn muốn gửi"
+              placeholder="Tiêu đề idea hoặc chủ đề cậu muốn gửi"
               className="min-h-[46px] rounded-xl border border-[#8DBB74]/50 bg-white px-4 text-base text-[#34543A] focus:outline-none focus:ring-2 focus:ring-[#5E8C4E] dark:bg-[#1c2e20] dark:text-[#EDF6EE]"
             />
           </div>
@@ -231,7 +231,7 @@ export function ForumBoard({ topics, siteConfig, adminToken, onRefresh }: ForumB
             required
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Kể cho Thymine nghe idea nhân vật, cốt truyện hoặc điều bạn muốn Thy thực hiện nhé..."
+            placeholder="Kể cho Thymine nghe idea nhân vật, cốt truyện hoặc điều cậu muốn Thy thực hiện nhé..."
             className="w-full rounded-xl border border-[#8DBB74]/50 bg-white px-4 py-3 text-base text-[#34543A] focus:outline-none focus:ring-2 focus:ring-[#5E8C4E] dark:bg-[#1c2e20] dark:text-[#EDF6EE]"
           />
 
@@ -332,7 +332,7 @@ export function ForumBoard({ topics, siteConfig, adminToken, onRefresh }: ForumB
             Chưa có idea nào được ghim nè
           </p>
           <p className="mt-1 font-note text-base text-[#5E8C4E] dark:text-[#B9DC9A]">
-            Bạn hãy là người đầu tiên gửi một ý tưởng xinh xắn cho Thymine thực hiện nhé!
+            Cậu hãy là người đầu tiên gửi một ý tưởng xinh xắn cho Thymine thực hiện nhé!
           </p>
         </div>
       ) : (
@@ -477,7 +477,7 @@ export function ForumBoard({ topics, siteConfig, adminToken, onRefresh }: ForumB
                         maxLength={50}
                         value={replyAuthor}
                         onChange={(e) => setReplyAuthor(e.target.value)}
-                        placeholder="Tên của bạn (tùy chọn)"
+                        placeholder="Tên của cậu (tùy chọn)"
                         className="w-full min-h-[40px] rounded-xl border border-[#8DBB74]/40 bg-white/95 px-3 text-sm dark:bg-[#1a2c1e]"
                       />
                       <div className="flex gap-2">

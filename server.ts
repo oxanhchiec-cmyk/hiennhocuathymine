@@ -211,11 +211,12 @@ function sanitizeUrl(raw: unknown): string {
 
 const UPLOAD_PATH_REGEX = /^\/api\/uploads\/[a-f0-9-]{36}\.(jpg|jpeg|png|webp|gif)$/;
 const UPLOAD_FILENAME_REGEX = /^[a-f0-9-]{36}\.(jpg|jpeg|png|webp|gif)$/;
+const LOCAL_ASSET_PATH_REGEX = /^\/assets\/aistudio\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp|gif)$/;
 
 function sanitizeAvatarUrl(raw: unknown): string {
   const s = clampString(raw, 1000);
   if (!s) return '';
-  if (UPLOAD_PATH_REGEX.test(s)) return s;
+  if (UPLOAD_PATH_REGEX.test(s) || LOCAL_ASSET_PATH_REGEX.test(s)) return s;
   return isSafeHttpUrl(s) ? s : '';
 }
 
@@ -318,24 +319,24 @@ function createDefaultStore(): StoreData {
     siteConfig: {
       brandTitle: 'Hiên Nhỏ của Thymine',
       headerSubtitle: 'Góc sổ dán lưu giữ hồ sơ nhân vật',
-      footerNote: 'Góc nhỏ của Thymine · Nơi những bé bot đáng yêu chờ bạn ghé chơi',
+      footerNote: 'Góc nhỏ của Thymine · Nơi những bé bot đáng yêu chờ các cậu ghé chơi',
       discordUrl: '',
-      pageUrl: '',
+      pageUrl: 'https://www.facebook.com/share/1ADiUQ4kZz/',
       introGgaiTitle: 'Đôi lời về cách roleplay AI',
       introGgaiBody:
-        'Bước 1: Lấy link (có thể dán trên google hoặc ấn trực tiếp vào link)\nBước 2: Điền hồ sơ user và ấn Run\nBước 3: Và cuối cùng hãy cùng tận hưởng những khoảnh khắc bên char. Chúc bạn có trải nghiệm tốt!',
+        'Bước 1: Mở liên kết bằng cách nhấn trực tiếp hoặc sao chép và dán vào trình duyệt (Google, Chrome, Safari...).\nBước 2: Điền đầy đủ thông tin vào phần hồ sơ người dùng (User), sau đó nhấn Run để bắt đầu.\nBước 3: Và cuối cùng, hãy bước vào không gian riêng để tận hưởng những khoảnh khắc thật thú vị bên char. Have fun♡',
       introGuideTitle: 'Hướng dẫn dạo chơi web',
       introGuideBody:
-        'Chạm vào từng tấm ảnh dán để mở hồ sơ đầy đủ, lọc nhanh theo thẻ hoặc tìm tên nhân vật. Nhấn trái tim để lưu nhân vật yêu thích (đồng bộ theo wifi/IP máy). Ghé góc Share Idea để gửi ý tưởng cho Thymine và chọn dù cho bé thỏ nếu hôm nay chưa biết gặp ai nhé.',
+        '1. Dạo xem & lọc hồ sơ: Chạm vào từng tấm ảnh dán để mở hồ sơ đầy đủ, lọc nhanh theo thẻ hoặc tìm tên nhân vật cậu thích.\n2. Lưu nhân vật yêu thích: Nhấn trái tim để cất giữ những cậu trai cậu yêu mến vào góc Yêu thích.\n3. Chọn dù cho bé thỏ: Chưa biết gặp ai hôm nay? Chọn một chiếc dù nhỏ để bé thỏ rước ngẫu nhiên một chàng hoàng tử cho cậu.\n4. Tips & Góc Share idea: Hãy ghé vào Tips - kho lệnh hỗ trợ khi trong quá trình chat cậu có điều gì bâng khuâng hoặc gặp lỗi. Lỗi nào cậu gặp mà không có trong kho có thể ib cho Thymine hoặc chia sẻ ở mục Góc Share idea.',
       introThymineTitle: 'Đôi lời về char nhà Thymine',
       introThymineBody:
-        '- Thymine có sử dụng AI để hỗ trợ một phần\n- Các char nhà Thymine có cả NSFW và SFW contents\n- Thymine luôn muốn tạo ra thật nhiều thể loại đa dạng, vậy nên bạn cũng có thể góp idea cho Thymine nhé ╰(⸝⸝⸝´꒳`⸝⸝⸝)╯',
+        '- Trong quá trình tạo các nhân vật, Thymine có sử dụng AI để hỗ trợ một phần cho việc hoàn thiện nhân vật. Tuy nhiên Thymine sẽ không lạm dụng nó quá nhiều.\n- Các char tại đây đều bao gồm cả nội dung SFW (nhẹ nhàng, lành mạnh) và NSFW (trưởng thành/nhạy cảm), mong cậu lưu ý trước khi trải nghiệm và chọn nội dung phù hợp với lứa tuổi.\n- Thymine luôn mong muốn mang đến sự đa dạng trong từng thể loại. Và Thy sẽ rất hoan nghênh cậu đóng góp thêm nhiều ý tưởng mới mẻ để góc nhỏ ngày càng phong phú hơn nhé',
       shareIdeaTitle: 'Share Idea',
       shareIdeaSubtitle:
-        'Góc chia sẻ ý tưởng và những điều bạn muốn Thymine thực hiện · Không cần đăng nhập, đồng bộ trực tiếp, bạn tự xóa được ghi chú của IP/wifi mình.',
+        'Góc chia sẻ ý tưởng và những điều cậu muốn Thymine thực hiện · Gửi thoải mái không cần đăng nhập nhé.',
       tipsTitle: 'Kho Tips & Lệnh Hỗ Trợ',
       tipsSubtitle:
-        'Góp nhặt mẹo nhỏ giúp câu chuyện nhập vai của bạn thêm mượt mà và giàu cảm xúc.',
+        'Góp nhặt mẹo nhỏ giúp câu chuyện nhập vai của cậu thêm mượt mà và giàu cảm xúc.',
     },
     characters: [
       {
@@ -344,7 +345,7 @@ function createDefaultStore(): StoreData {
         shortDescription: 'Cái đèo mẹ...lỡ ship lộn cho con nhỏ mình ghét bộ đồ lót tặng crush rồi?',
         fullDescription:
           'Nhờ hội anh em gửi quà cho cờ rút ai ngờ bọn nó gửi lộn cho user mà đã đưa nhầm thì thôi đi đằng này món quà ấy còn là đồ l/ó/t?! Hội ae kiến tạo quá dữ',
-        avatarUrl: '/api/uploads/f87813a4-4bec-4c53-9aae-ecf2002894a9.jpg',
+        avatarUrl: '/assets/aistudio/6b3c6057cb64b3ab668bdbd884368c07_570655ad.jpg',
         tags: ['Hiện đại', 'Oan gia ngõ hẹp', 'Char có crush', 'Hài hước'],
         plotUrl: 'https://www.facebook.com/share/p/18kQGCq8ex/',
         characterUrl:
@@ -359,17 +360,136 @@ function createDefaultStore(): StoreData {
         createdAt: '2026-12-19T11:40:08.280Z',
         comments: [],
       },
+      {
+        id: 'char-hoac-chi-nien',
+        name: 'Hoắc Chí Niên',
+        shortDescription: 'Cá con của chị nay bơi mệt chết mẹ nên tối chị tự nhún nha.',
+        fullDescription: '',
+        avatarUrl: '/assets/aistudio/79e9a31e37f46dd7179b04b0210f8195__1__20008c22.jpg',
+        tags: [
+          'NSFW',
+          'R18',
+          'BG',
+          'Hiện đại',
+          'Lazy boy',
+          'Mê ngủ',
+          'Boy bơi lội',
+          'Tuyển thủ quốc gia',
+          'Hồng hài nhi',
+          'Trẻ trâu',
+        ],
+        plotUrl: 'https://www.facebook.com/share/p/1HFFS4CeiQ/',
+        characterUrl:
+          'https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221qgwgmJBVWHds6_MUwdC_4CdGKzKEmqfp%22%5D,%22action%22:%22open%22,%22userId%22:%22111101437017172701060%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing',
+        linkLabel: 'Gặp gỡ nhân vật',
+        isPrivate: false,
+        lockTitle: '',
+        lockHint: '',
+        lockPassSalt: '',
+        lockPassHash: '',
+        clicks: 0,
+        createdAt: '2026-12-23T01:46:00.000Z',
+        comments: [],
+      },
+      {
+        id: 'char-dang-vu-tu-tam',
+        name: 'Đặng Vũ Từ Tâm',
+        shortDescription: 'Một cái nắm tay công khai còn hơn ngàn nụ hôn trong bóng tối.',
+        fullDescription:
+          'Đời không như là mơ, cứ tưởng vũ trụ gửi đến một anh rapper tài năng, đẹp trai, giọng ấm là ngol ai mà có dè ảnh làm mình khổ lên khổ xuống.',
+        avatarUrl: '/assets/aistudio/3cac4893762557c1b5b9e09b018418a9_a12f009d.jpg',
+        tags: [
+          'BG',
+          'Việt Nam',
+          'Sài Gòn',
+          'Hiện đại',
+          'Trai Hà Nội',
+          'Rapper',
+          'Love in dark',
+          'Yêu không công khai',
+          'Đường trộn thủy tinh',
+        ],
+        plotUrl: 'https://www.facebook.com/share/p/1E6p7Y1UNi/',
+        characterUrl:
+          'https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221MeCq95NsovDEostlFci9UJNZZsvqT21C%22%5D,%22action%22:%22open%22,%22userId%22:%22111101437017172701060%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing',
+        linkLabel: 'Gặp gỡ nhân vật',
+        isPrivate: false,
+        lockTitle: '',
+        lockHint: '',
+        lockPassSalt: '',
+        lockPassHash: '',
+        clicks: 0,
+        createdAt: '2026-12-23T01:46:10.000Z',
+        comments: [],
+      },
+      {
+        id: 'char-avastor-graves',
+        name: 'Avastor Graves',
+        shortDescription:
+          'Trải nghiệm chuyến tuần trăng mật một tuần với chồng mới cưới, nhưng hình như có gì hơi lạ nhỉ?',
+        fullDescription:
+          'Tuần trăng mật với chồng mới ở một nơi hẻo lánh không sóng điện thoại, cắt đứt hoàn toàn với thế giới bên ngoài, hắn ngày càng bộc lộ những biểu hiện bất thường, dường như hắn chẳng muốn bạn thoát khỏi hắn đâu',
+        avatarUrl: '/assets/aistudio/d42b27cdc635f882f81f89c38812d338_a7fef2d4.jpg',
+        tags: [
+          'BG',
+          'NSFW',
+          'R18',
+          'Hiện đại',
+          'Chiếm Hữu',
+          'Giam cầm',
+          'Toxic love',
+          'Rừng rậm',
+          'Đường trộn thủy tinh',
+        ],
+        plotUrl: 'https://www.facebook.com/share/p/1ABE4CQ9Vn/',
+        characterUrl:
+          'https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221jN9QhcRLildOvVL4WCtm0ciBietlXURx%22%5D,%22action%22:%22open%22,%22userId%22:%22111101437017172701060%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing',
+        linkLabel: 'Gặp gỡ nhân vật',
+        isPrivate: false,
+        lockTitle: '',
+        lockHint: '',
+        lockPassSalt: '',
+        lockPassHash: '',
+        clicks: 0,
+        createdAt: '2026-12-23T01:46:20.000Z',
+        comments: [],
+      },
     ],
     announcements: [
       {
         id: 'ann-welcome',
-        title: 'Chào mừng bạn ghé Hiên Nhỏ của Thymine',
+        title: 'Chào mừng các cậu ghé Hiên Nhỏ của Thymine',
         content:
-          'Chúc bạn có những phút giây thật thư giãn bên cuốn sổ dán nhỏ xinh này. Bật nhạc nhẹ, dạo quanh xem hồ sơ và để lại vài dòng cảm nhận nhé.',
+          'Chúc các cậu có những phút giây thật thư giãn bên cuốn sổ dán nhỏ xinh này. Bật nhạc nhẹ, dạo quanh xem hồ sơ và để lại vài dòng cảm nhận nhé.',
         createdAt: now,
       },
     ],
-    tags: ['Hiện đại', 'Oan gia ngõ hẹp', 'Char có crush', 'Hài hước'],
+    tags: [
+      'Hiện đại',
+      'Oan gia ngõ hẹp',
+      'Char có crush',
+      'Hài hước',
+      'NSFW',
+      'R18',
+      'BG',
+      'Lazy boy',
+      'Mê ngủ',
+      'Boy bơi lội',
+      'Tuyển thủ quốc gia',
+      'Hồng hài nhi',
+      'Trẻ trâu',
+      'Việt Nam',
+      'Sài Gòn',
+      'Trai Hà Nội',
+      'Rapper',
+      'Love in dark',
+      'Yêu không công khai',
+      'Đường trộn thủy tinh',
+      'Chiếm Hữu',
+      'Giam cầm',
+      'Toxic love',
+      'Rừng rậm',
+    ],
     tracks: [
       {
         id: 'track-builtin-1',
@@ -417,22 +537,6 @@ function createDefaultStore(): StoreData {
         content:
           'Khi cuộc trò chuyện kéo dài, hãy chèn một đoạn ghi nhớ ngắn về địa điểm, mối quan hệ hiện tại và chi tiết quan trọng để nhân vật không quên bối cảnh.',
         code: '',
-        createdAt: now,
-      },
-      {
-        id: 'cmd-1',
-        category: 'command',
-        title: 'Gợi ý chuyển cảnh mượt mà',
-        content: 'Dùng khi muốn sang ngày mới hoặc đổi địa điểm mà vẫn giữ mạch cảm xúc.',
-        code: '[OOC: Hãy chuyển cảnh sang buổi sáng hôm sau tại quán trà nhỏ, giữ nguyên tính cách và mạch truyện trước đó.]',
-        createdAt: now,
-      },
-      {
-        id: 'cmd-2',
-        category: 'command',
-        title: 'Mở rộng nội tâm nhân vật',
-        content: 'Dùng khi muốn câu trả lời dài hơn, miêu tả chi tiết suy nghĩ và cử chỉ.',
-        code: '[OOC: Viết chi tiết hơn về biểu cảm, hành động và suy nghĩ thầm kín của nhân vật trong phân cảnh này.]',
         createdAt: now,
       },
     ],
@@ -772,7 +876,7 @@ app.post('/api/characters/:id/unlock', (req, res) => {
   }
   const ok = verifySecret(answer, char.lockPassSalt, char.lockPassHash);
   if (!ok) {
-    res.status(403).json({ error: 'Mật khẩu chưa đúng rồi, bạn thử đọc lại gợi ý nhé.' });
+    res.status(403).json({ error: 'Mật khẩu chưa đúng rồi, cậu thử đọc lại gợi ý nhé.' });
     return;
   }
   res.json({ characterUrl: char.characterUrl, plotUrl: char.plotUrl });
@@ -828,7 +932,7 @@ app.delete('/api/characters/:charId/comments/:commentId', (req, res) => {
   }
   const ipHash = getClientIpHash(req);
   if (!isAdminRequest(req) && char.comments[idx].ipHash !== ipHash) {
-    res.status(403).json({ error: 'Bạn chỉ có thể xóa lời nhắn do chính mình gửi.' });
+    res.status(403).json({ error: 'Cậu chỉ có thể xóa lời nhắn do chính mình gửi.' });
     return;
   }
   char.comments.splice(idx, 1);
@@ -843,7 +947,7 @@ const ALLOWED_NOTE_COLORS = new Set<NoteColor>(['cream', 'mint', 'pink', 'butter
 app.post('/api/forum/topics', (req, res) => {
   const title = clampString(req.body?.title, 120);
   const content = clampString(req.body?.content, 2000);
-  const authorName = clampString(req.body?.authorName, 50) || 'Bạn ghé hiên';
+  const authorName = clampString(req.body?.authorName, 50) || 'Khách ghé hiên';
   const rawColor = clampString(req.body?.color, 20) as NoteColor;
   const color: NoteColor = ALLOWED_NOTE_COLORS.has(rawColor) ? rawColor : 'mint';
 
@@ -906,7 +1010,7 @@ app.delete('/api/forum/topics/:id', (req, res) => {
   }
   const ipHash = getClientIpHash(req);
   if (!isAdminRequest(req) && store.topics[idx].ipHash !== ipHash) {
-    res.status(403).json({ error: 'Bạn chỉ có thể xóa bài đăng từ cùng địa chỉ IP / wifi.' });
+    res.status(403).json({ error: 'Cậu chỉ có thể xóa bài đăng do chính mình gửi.' });
     return;
   }
   store.topics.splice(idx, 1);
@@ -921,7 +1025,7 @@ app.post('/api/forum/topics/:id/replies', (req, res) => {
     res.status(404).json({ error: 'Không tìm thấy bài đăng.' });
     return;
   }
-  const authorName = clampString(req.body?.authorName, 50) || 'Bạn ghé hiên';
+  const authorName = clampString(req.body?.authorName, 50) || 'Khách ghé hiên';
   const content = clampString(req.body?.content, 1200);
   if (!content) {
     res.status(400).json({ error: 'Hãy nhập nội dung trả lời nhé.' });
@@ -963,7 +1067,7 @@ app.delete('/api/forum/topics/:topicId/replies/:replyId', (req, res) => {
   }
   const ipHash = getClientIpHash(req);
   if (!isAdminRequest(req) && topic.replies[idx].ipHash !== ipHash) {
-    res.status(403).json({ error: 'Bạn chỉ có thể xóa phản hồi của chính mình.' });
+    res.status(403).json({ error: 'Cậu chỉ có thể xóa phản hồi của chính mình.' });
     return;
   }
   topic.replies.splice(idx, 1);

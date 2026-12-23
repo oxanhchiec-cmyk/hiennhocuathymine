@@ -182,21 +182,63 @@ export function IntroNotebook({
                 </h2>
 
                 {step === 'guide' && (
-                  <>
-                    <p className="text-base leading-relaxed text-[#34543A] dark:text-[#EDF6EE] whitespace-pre-line">
-                      {siteConfig.introGuideBody}
-                    </p>
-                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-left text-base">
-                      <div className="rounded-xl bg-[#CDEBD6]/40 px-3.5 py-2.5 dark:bg-[#2c4732]">
-                        <strong className="text-[#3F6B3A] dark:text-[#B9DC9A]">Yêu thích theo IP</strong>
-                        <p className="text-sm text-[#4E6F53] dark:text-[#DCECDD]">Tự đồng bộ trên cùng wifi/máy.</p>
-                      </div>
-                      <div className="rounded-xl bg-[#F8D6E0]/45 px-3.5 py-2.5 dark:bg-[#422c37]">
-                        <strong className="text-[#A8486D] dark:text-[#F2A7C3]">Chọn dù cho thỏ</strong>
-                        <p className="text-sm text-[#6B4A58] dark:text-[#F3DCE5]">Rước ngẫu nhiên một cậu trai hôm nay.</p>
-                      </div>
-                    </div>
-                  </>
+                  <div className="relative mt-2 text-left">
+                    {/* Dashed vertical path line */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-5 left-[18px] top-5 border-l-2 border-dashed border-[#8DBB74]/65 dark:border-[#8DBB74]/45"
+                    />
+                    <ol className="relative space-y-3">
+                      {siteConfig.introGuideBody
+                        .split(/\r?\n/)
+                        .map((line) => line.trim())
+                        .filter(Boolean)
+                        .map((line, idx) => {
+                          const cleaned = line.replace(/^\d+[.)]\s*/, '').replace(/^[-•*]\s*/, '').trim();
+                          const colonIdx = cleaned.indexOf(':');
+                          const hasTitle = colonIdx > 0 && colonIdx <= 36;
+                          const itemTitle = hasTitle ? cleaned.slice(0, colonIdx).trim() : '';
+                          const itemText = hasTitle ? cleaned.slice(colonIdx + 1).trim() : cleaned;
+                          const dotStyles = [
+                            'bg-[#5E8C4E] text-[#FBF3EA] border-white',
+                            'bg-[#F2A7C3] text-[#6A2842] border-white',
+                            'bg-[#F5E7A8] text-[#5C4911] border-white',
+                            'bg-[#8DBB74] text-[#FBF3EA] border-white',
+                          ];
+                          const cardStyles = [
+                            'bg-[#CDEBD6]/40 border-[#8DBB74]/45 dark:bg-[#2a4530]',
+                            'bg-[#F8D6E0]/45 border-[#F2A7C3]/55 dark:bg-[#422c37]',
+                            'bg-[#FDF6CF]/65 border-[#E8DC9D]/75 dark:bg-[#3a3621]',
+                            'bg-[#E6F1DA]/70 border-[#8DBB74]/50 dark:bg-[#283a24]',
+                          ];
+                          return (
+                            <li key={`${idx}-${itemTitle}`} className="relative flex items-start gap-3">
+                              <span
+                                className={`relative z-10 mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 font-cute text-sm font-extrabold shadow-sm ${
+                                  dotStyles[idx % dotStyles.length]
+                                }`}
+                              >
+                                {idx + 1}
+                              </span>
+                              <div
+                                className={`flex-1 rounded-2xl border border-dashed px-3.5 py-2.5 ${
+                                  cardStyles[idx % cardStyles.length]
+                                }`}
+                              >
+                                {itemTitle && (
+                                  <p className="font-cute text-sm font-bold text-[#3F6B3A] dark:text-[#CDEBD6]">
+                                    {itemTitle}
+                                  </p>
+                                )}
+                                <p className="text-sm leading-relaxed text-[#34543A] dark:text-[#EDF6EE]">
+                                  {itemText}
+                                </p>
+                              </div>
+                            </li>
+                          );
+                        })}
+                    </ol>
+                  </div>
                 )}
 
                 {step === 'ggai' && (

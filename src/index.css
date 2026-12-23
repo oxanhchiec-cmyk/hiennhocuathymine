@@ -2,43 +2,47 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Pacifico", "Mali", cursive;
-  --font-cute: "Mali", "Itim", cursive;
-  --font-note: "Itim", "Mali", cursive;
-  --font-body: "Nunito", "Quicksand", sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Dancing Script", "Cormorant Garamond", cursive;
+  --font-btn: "Josefin Sans", "Nunito", sans-serif;
+  --font-cute: "Josefin Sans", "Nunito", sans-serif;
+  --font-note: "Nunito", sans-serif;
+  --font-body: "Nunito", sans-serif;
 
-  --color-mint-paper: #CDEBD6;
-  --color-lime-soft: #B9DC9A;
+  --color-mint-paper: #D3EFDA;
+  --color-lime-soft: #BCE08F;
   --color-meadow: #8DBB74;
   --color-moss: #5E8C4E;
-  --color-moss-deep: #3F6B3A;
-  --color-ink-moss: #34543A;
-  --color-cream-paper: #FBF3EA;
-  --color-lotus-pink: #F2A7C3;
+  --color-moss-deep: #3E6B45;
+  --color-ink-moss: #2F4F37;
+  --color-cream-paper: #FBF6EC;
   --color-blush-pink: #F8D6E0;
+  --color-lotus-pink: #F2A7C3;
   --color-butter: #F5E7A8;
 }
 
 :root {
-  --bg-page: #eef7f0;
-  --paper-cream: #fbf3ea;
-  --paper-surface: #fffaf3;
-  --ink: #34543a;
-  --ink-soft: #4e6f53;
-  --grid-line: rgba(94, 140, 78, 0.16);
-  --shadow-paper: 0 8px 20px rgba(52, 84, 58, 0.14), 0 2px 6px rgba(52, 84, 58, 0.08);
-  --shadow-polaroid: 0 10px 24px rgba(52, 84, 58, 0.16), 0 2px 5px rgba(52, 84, 58, 0.1);
+  --bg-page: #D5EEDA;
+  --paper-cream: #FBF6EC;
+  --paper-surface: #FFFDF8;
+  --ink: #2F4F37;
+  --ink-soft: #4F7256;
+  --lace-color: rgba(255, 255, 255, 0.94);
+  --grid-line: rgba(94, 140, 78, 0.12);
+  --shadow-paper: 0 12px 28px rgba(47, 79, 55, 0.13), 0 3px 8px rgba(47, 79, 55, 0.07);
+  --shadow-polaroid: 0 14px 32px rgba(47, 79, 55, 0.15), 0 4px 10px rgba(47, 79, 55, 0.07);
 }
 
 .dark {
-  --bg-page: #132016;
-  --paper-cream: #1c2e20;
-  --paper-surface: #233828;
-  --ink: #edf6ee;
-  --ink-soft: #b8d3bc;
-  --grid-line: rgba(205, 235, 214, 0.09);
-  --shadow-paper: 0 10px 26px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-polaroid: 0 12px 28px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --bg-page: #102018;
+  --paper-cream: #182C21;
+  --paper-surface: #1E3629;
+  --ink: #F3EFE4;
+  --ink-soft: #C2D8C7;
+  --lace-color: rgba(154, 189, 162, 0.32);
+  --grid-line: rgba(205, 235, 214, 0.07);
+  --shadow-paper: 0 14px 30px rgba(0, 0, 0, 0.45), 0 3px 8px rgba(0, 0, 0, 0.28);
+  --shadow-polaroid: 0 16px 34px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.32);
 }
 
 @layer base {
@@ -52,6 +56,28 @@
     overflow-x: hidden;
   }
 
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .font-script {
+    font-family: var(--font-script);
+    font-weight: 700;
+  }
+
+  .font-btn {
+    font-family: var(--font-btn);
+  }
+
+  .font-cute {
+    font-family: var(--font-cute);
+  }
+
+  .font-note {
+    font-family: var(--font-note);
+  }
+
   button,
   a,
   input,
@@ -61,91 +87,97 @@
   }
 }
 
-/* --- Scrapbook Paper & Fabric Textures (Pure CSS Gradients) --- */
+/* --- Lush Watercolor Green + Faint Grid Backdrop --- */
+.desk-stripes {
+  background-color: #DAF0DE;
+  background-image:
+    linear-gradient(to right, rgba(62, 107, 69, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(62, 107, 69, 0.075) 1px, transparent 1px),
+    radial-gradient(ellipse 65% 45% at 12% 10%, rgba(188, 224, 143, 0.55) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 50% at 88% 22%, rgba(141, 187, 116, 0.34) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 55% at 18% 74%, rgba(94, 140, 78, 0.24) 0%, transparent 68%),
+    radial-gradient(ellipse 60% 50% at 84% 82%, rgba(248, 214, 224, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 75% 45% at 50% 45%, rgba(251, 246, 236, 0.45) 0%, transparent 72%);
+  background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+}
+.dark .desk-stripes {
+  background-color: #102018;
+  background-image:
+    linear-gradient(to right, rgba(205, 235, 214, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(205, 235, 214, 0.055) 1px, transparent 1px),
+    radial-gradient(ellipse 58% 45% at 14% 12%, rgba(44, 96, 68, 0.58) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 50% at 86% 24%, rgba(30, 72, 56, 0.52) 0%, transparent 64%),
+    radial-gradient(ellipse 65% 55% at 22% 76%, rgba(46, 92, 58, 0.42) 0%, transparent 68%),
+    radial-gradient(ellipse 55% 45% at 82% 84%, rgba(86, 56, 72, 0.2) 0%, transparent 62%);
+  background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+}
+
 .paper-grid {
   background-color: var(--paper-cream);
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-
-.desk-stripes {
-  background-color: #f3f9f3;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(205, 235, 214, 0.55) 0px,
-    rgba(205, 235, 214, 0.55) 28px,
-    rgba(248, 214, 224, 0.32) 28px,
-    rgba(248, 214, 224, 0.32) 56px,
-    rgba(251, 243, 234, 0.85) 56px,
-    rgba(251, 243, 234, 0.85) 84px
-  );
-}
-.dark .desk-stripes {
-  background-color: #142217;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(42, 68, 48, 0.55) 0px,
-    rgba(42, 68, 48, 0.55) 28px,
-    rgba(78, 52, 64, 0.24) 28px,
-    rgba(78, 52, 64, 0.24) 56px,
-    rgba(22, 36, 25, 0.9) 56px,
-    rgba(22, 36, 25, 0.9) 84px
-  );
+  background-size: 24px 24px;
 }
 
 .board-polka {
-  background-color: #fbf3ea;
+  background-color: #FBF6EC;
   background-image:
-    radial-gradient(rgba(242, 167, 195, 0.42) 3.5px, transparent 3.8px),
-    radial-gradient(rgba(141, 187, 116, 0.36) 3.5px, transparent 3.8px);
-  background-size: 36px 36px;
-  background-position: 0 0, 18px 18px;
+    radial-gradient(rgba(242, 167, 195, 0.26) 2.5px, transparent 2.8px),
+    radial-gradient(rgba(141, 187, 116, 0.22) 2.5px, transparent 2.8px);
+  background-size: 38px 38px;
+  background-position: 0 0, 19px 19px;
 }
 .dark .board-polka {
-  background-color: #17271b;
+  background-color: #162920;
   background-image:
-    radial-gradient(rgba(242, 167, 195, 0.16) 3.5px, transparent 3.8px),
-    radial-gradient(rgba(185, 220, 154, 0.14) 3.5px, transparent 3.8px);
-  background-size: 36px 36px;
-  background-position: 0 0, 18px 18px;
+    radial-gradient(rgba(242, 167, 195, 0.14) 2.5px, transparent 2.8px),
+    radial-gradient(rgba(185, 220, 154, 0.12) 2.5px, transparent 2.8px);
+  background-size: 38px 38px;
+  background-position: 0 0, 19px 19px;
 }
 
 .fabric-gingham {
-  background-color: #eaf5ed;
+  background-color: #EDF7EF;
   background-image:
-    linear-gradient(90deg, rgba(141, 187, 116, 0.34) 50%, transparent 50%),
-    linear-gradient(rgba(141, 187, 116, 0.34) 50%, transparent 50%);
-  background-size: 16px 16px;
+    linear-gradient(90deg, rgba(141, 187, 116, 0.3) 50%, transparent 50%),
+    linear-gradient(rgba(141, 187, 116, 0.3) 50%, transparent 50%);
+  background-size: 14px 14px;
 }
 .dark .fabric-gingham {
-  background-color: #203425;
+  background-color: #1e3323;
   background-image:
-    linear-gradient(90deg, rgba(141, 187, 116, 0.18) 50%, transparent 50%),
-    linear-gradient(rgba(141, 187, 116, 0.18) 50%, transparent 50%);
-  background-size: 16px 16px;
+    linear-gradient(90deg, rgba(185, 220, 154, 0.14) 50%, transparent 50%),
+    linear-gradient(rgba(185, 220, 154, 0.14) 50%, transparent 50%);
+  background-size: 14px 14px;
 }
 
 .fabric-polka-green {
-  background-color: #cdebd6;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.72) 2.5px, transparent 2.8px);
+  background-color: #D3EFDA;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.72) 2.4px, transparent 2.7px);
   background-size: 14px 14px;
 }
 .dark .fabric-polka-green {
-  background-color: #243c29;
-  background-image: radial-gradient(rgba(205, 235, 214, 0.22) 2.5px, transparent 2.8px);
+  background-color: #182e22;
+  background-image: radial-gradient(rgba(205, 235, 214, 0.18) 2.4px, transparent 2.7px);
   background-size: 14px 14px;
 }
 
+.lace-edge-right {
+  background-image: radial-gradient(circle at 0 9px, transparent 6px, var(--lace-color) 6.5px);
+  background-size: 12px 18px;
+  background-repeat: repeat-y;
+}
+
+/* Washi tape variants */
 .washi-tape {
-  background-color: rgba(255, 255, 255, 0.85);
+  background-color: rgba(242, 249, 241, 0.92);
   background-image:
-    linear-gradient(90deg, rgba(94, 140, 78, 0.38) 50%, transparent 50%),
-    linear-gradient(rgba(141, 187, 116, 0.34) 50%, transparent 50%);
+    linear-gradient(90deg, rgba(111, 163, 107, 0.42) 50%, transparent 50%),
+    linear-gradient(rgba(141, 187, 116, 0.38) 50%, transparent 50%);
   background-size: 10px 10px;
-  box-shadow: 0 2px 6px rgba(52, 84, 58, 0.14);
-  opacity: 0.92;
+  box-shadow: 0 2px 6px rgba(47, 79, 55, 0.16);
+  opacity: 0.95;
   clip-path: polygon(
     0% 6%, 4% 0%, 96% 2%, 100% 8%,
     98% 28%, 100% 50%, 97% 72%, 100% 94%,
@@ -153,127 +185,226 @@
   );
 }
 .dark .washi-tape {
-  background-color: rgba(45, 72, 51, 0.88);
+  background-color: rgba(45, 76, 56, 0.88);
   background-image:
     linear-gradient(90deg, rgba(205, 235, 214, 0.22) 50%, transparent 50%),
-    linear-gradient(rgba(141, 187, 116, 0.22) 50%, transparent 50%);
+    linear-gradient(rgba(141, 187, 116, 0.2) 50%, transparent 50%);
 }
 
 .washi-pink {
-  background-color: rgba(248, 214, 224, 0.86);
+  background-color: rgba(248, 214, 224, 0.9);
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(242, 167, 195, 0.45) 0px,
-    rgba(242, 167, 195, 0.45) 6px,
+    rgba(242, 167, 195, 0.42) 0px,
+    rgba(242, 167, 195, 0.42) 6px,
     transparent 6px,
     transparent 12px
   );
-  box-shadow: 0 2px 6px rgba(52, 84, 58, 0.12);
+  box-shadow: 0 2px 5px rgba(47, 79, 55, 0.12);
   clip-path: polygon(0% 8%, 99% 0%, 97% 50%, 100% 96%, 2% 100%, 0% 52%);
 }
 .dark .washi-pink {
-  background-color: rgba(114, 70, 88, 0.82);
+  background-color: rgba(107, 63, 81, 0.82);
 }
 
 .washi-butter {
-  background-color: rgba(245, 231, 168, 0.88);
+  background-color: rgba(245, 231, 168, 0.9);
   background-image: radial-gradient(rgba(255, 255, 255, 0.65) 1.5px, transparent 1.8px);
   background-size: 9px 9px;
-  box-shadow: 0 2px 6px rgba(52, 84, 58, 0.12);
+  box-shadow: 0 2px 5px rgba(47, 79, 55, 0.12);
   clip-path: polygon(1% 4%, 99% 0%, 98% 48%, 100% 94%, 0% 100%, 2% 52%);
 }
 .dark .washi-butter {
-  background-color: rgba(112, 102, 58, 0.82);
+  background-color: rgba(104, 92, 50, 0.82);
 }
 
-/* Lace scalloped vertical edge */
-.lace-edge-right {
-  background-image: radial-gradient(circle at 0 8px, transparent 6px, #fffaf3 6.5px);
-  background-size: 12px 16px;
-}
-.dark .lace-edge-right {
-  background-image: radial-gradient(circle at 0 8px, transparent 6px, #2b4530 6.5px);
-}
-
-/* Perforated postage stamp edge */
-.stamp-frame {
-  background-color: var(--paper-surface);
-  padding: 6px;
-  box-shadow: var(--shadow-paper);
-  background-image:
-    radial-gradient(circle at 0 50%, transparent 4px, currentColor 4.5px),
-    radial-gradient(circle at 100% 50%, transparent 4px, currentColor 4.5px);
-  border: 2px dashed rgba(94, 140, 78, 0.45);
-}
-
-/* Torn paper card look */
+/* Torn cream paper card */
 .torn-paper-card {
   position: relative;
   background-color: var(--paper-cream);
   box-shadow: var(--shadow-paper);
-  border: 1.5px solid rgba(94, 140, 78, 0.2);
+  border: 1.5px solid rgba(94, 140, 78, 0.22);
 }
 .dark .torn-paper-card {
   border-color: rgba(205, 235, 214, 0.18);
 }
 
-/* Scalloped cloud label like "NOTES" */
-.cloud-label {
-  border: 2.5px dashed #8dbb74;
-  border-radius: 9999px;
-  background-color: #fffaf3;
-  box-shadow: 0 4px 12px rgba(52, 84, 58, 0.1);
-}
-.dark .cloud-label {
-  background-color: #243929;
-  border-color: #8dbb74;
+/* Perforated Postage Stamp Frame */
+.stamp-frame {
+  background-color: var(--paper-surface);
+  padding: 6px;
+  box-shadow: var(--shadow-paper);
+  border: 2px dashed rgba(94, 140, 78, 0.5);
 }
 
-/* Polaroid character card */
+/* Clean Polaroid card (modal & secondary uses) */
 .polaroid-card {
-  background-color: #fffdf9;
+  background-color: #FFFDF8;
   box-shadow: var(--shadow-polaroid);
-  border: 1px solid rgba(52, 84, 58, 0.08);
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+  border: 1px solid rgba(94, 140, 78, 0.18);
+  transition: transform 240ms cubic-bezier(0.22, 1.4, 0.36, 1), box-shadow 220ms ease;
 }
 .dark .polaroid-card {
-  background-color: #253b2b;
-  border-color: rgba(205, 235, 214, 0.14);
-}
-.polaroid-card:hover {
-  transform: translateY(-6px) rotate(0deg) scale(1.015) !important;
-  box-shadow: 0 16px 30px rgba(52, 84, 58, 0.22);
-}
-.dark .polaroid-card:hover {
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+  background-color: #1F3629;
+  border-color: rgba(205, 235, 214, 0.18);
 }
 
-/* Tactile button / fabric button */
+/* Main Vertical Scrapbook Character Card */
+.character-scrapbook-card {
+  position: relative;
+  border-radius: 28px;
+  background-color: rgba(255, 253, 248, 0.89);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px dashed rgba(94, 140, 78, 0.42);
+  box-shadow:
+    0 18px 40px -14px rgba(47, 79, 55, 0.18),
+    0 4px 14px rgba(47, 79, 55, 0.08),
+    inset 0 0 0 4px rgba(255, 255, 255, 0.65);
+  transition: transform 280ms cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 260ms ease;
+}
+.character-scrapbook-card:hover {
+  transform: rotate(0deg) translateY(-3px) !important;
+  box-shadow:
+    0 22px 46px -14px rgba(47, 79, 55, 0.24),
+    0 6px 18px rgba(47, 79, 55, 0.1),
+    inset 0 0 0 4px rgba(255, 255, 255, 0.78);
+}
+.dark .character-scrapbook-card {
+  background-color: rgba(25, 48, 36, 0.86);
+  border-color: rgba(188, 224, 143, 0.28);
+  box-shadow:
+    0 20px 44px -14px rgba(0, 0, 0, 0.56),
+    0 6px 16px rgba(0, 0, 0, 0.32),
+    inset 0 0 0 4px rgba(205, 235, 214, 0.07);
+}
+.dark .character-scrapbook-card:hover {
+  box-shadow:
+    0 24px 50px -14px rgba(0, 0, 0, 0.65),
+    0 8px 20px rgba(0, 0, 0, 0.38),
+    inset 0 0 0 4px rgba(205, 235, 214, 0.12);
+}
+
+/* Cream Paper Photo Mounting Corners */
+.photo-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 10;
+  background-color: rgba(251, 243, 226, 0.92);
+  box-shadow: 0 2px 5px rgba(47, 79, 55, 0.18);
+  border: 1px solid rgba(141, 187, 116, 0.38);
+}
+.dark .photo-corner {
+  background-color: rgba(226, 214, 190, 0.78);
+  border-color: rgba(188, 224, 143, 0.35);
+}
+
+/* Scalloped cloud label */
+.cloud-label {
+  border: 2px dashed #8DBB74;
+  border-radius: 9999px;
+  background-color: #FFFDF8;
+  box-shadow: 0 4px 12px rgba(47, 79, 55, 0.1);
+}
+.dark .cloud-label {
+  background-color: #1F3629;
+  border-color: #8DBB74;
+}
+
+/* Tactile button */
 .fabric-btn {
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease, background-color 160ms ease;
-  box-shadow: 0 3px 0 rgba(52, 84, 58, 0.24), 0 5px 12px rgba(52, 84, 58, 0.12);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease, background-color 160ms ease;
+  box-shadow: 0 3px 0 rgba(47, 79, 55, 0.22), 0 5px 12px rgba(47, 79, 55, 0.12);
 }
 .fabric-btn:active {
   transform: translateY(2px) scale(0.98);
-  box-shadow: 0 1px 0 rgba(52, 84, 58, 0.24);
+  box-shadow: 0 1px 0 rgba(47, 79, 55, 0.22);
 }
 
-/* Wax / ink stamp button */
+/* Round stamp seal button (Gate confirm) */
 .stamp-seal-btn {
   border-radius: 9999px;
-  border: 3px dashed rgba(251, 243, 234, 0.85);
+  border: 3px dashed rgba(251, 243, 234, 0.88);
   box-shadow:
-    inset 0 0 0 4px rgba(63, 107, 58, 0.8),
-    0 6px 18px rgba(52, 84, 58, 0.28);
+    inset 0 0 0 5px rgba(63, 107, 58, 0.85),
+    0 8px 18px rgba(47, 79, 55, 0.28);
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
 }
 .stamp-seal-btn:active {
   transform: scale(0.93) rotate(-4deg);
 }
 
-/* Soft glow in dark mode for lotus/flowers */
-.dark .flower-glow {
-  filter: drop-shadow(0 0 8px rgba(248, 214, 224, 0.45));
+/* Dreamy luminous fluorescent/fairy-light glow for Entry Gate title */
+.gate-neon-title {
+  font-family: var(--font-script);
+  font-weight: 700;
+  color: #1F8A5C;
+  text-shadow:
+    0 0 4px rgba(255, 255, 255, 0.95),
+    0 0 12px rgba(102, 240, 168, 0.78),
+    0 0 24px rgba(84, 219, 152, 0.55),
+    0 0 38px rgba(247, 168, 206, 0.42);
+  animation: neonBreathLight 3.2s ease-in-out infinite;
+}
+.dark .gate-neon-title {
+  color: #ECFFF5;
+  text-shadow:
+    0 0 6px rgba(154, 255, 206, 0.95),
+    0 0 16px rgba(88, 245, 174, 0.85),
+    0 0 32px rgba(68, 224, 155, 0.65),
+    0 0 52px rgba(255, 158, 207, 0.45);
+  animation: neonBreathDark 3.2s ease-in-out infinite;
+}
+
+.gate-neon-sub {
+  font-family: var(--font-script);
+  font-weight: 600;
+  color: #C24D82;
+  text-shadow:
+    0 0 6px rgba(255, 240, 247, 0.95),
+    0 0 14px rgba(255, 158, 207, 0.68);
+}
+.dark .gate-neon-sub {
+  color: #FFE4F1;
+  text-shadow:
+    0 0 6px rgba(255, 160, 208, 0.9),
+    0 0 18px rgba(255, 118, 186, 0.65);
+}
+
+@keyframes neonBreathLight {
+  0%, 100% {
+    text-shadow:
+      0 0 4px rgba(255, 255, 255, 0.95),
+      0 0 12px rgba(102, 240, 168, 0.78),
+      0 0 24px rgba(84, 219, 152, 0.55),
+      0 0 38px rgba(247, 168, 206, 0.42);
+  }
+  50% {
+    text-shadow:
+      0 0 6px rgba(255, 255, 255, 1),
+      0 0 18px rgba(102, 240, 168, 0.95),
+      0 0 32px rgba(84, 219, 152, 0.72),
+      0 0 48px rgba(247, 168, 206, 0.58);
+  }
+}
+
+@keyframes neonBreathDark {
+  0%, 100% {
+    text-shadow:
+      0 0 6px rgba(154, 255, 206, 0.95),
+      0 0 16px rgba(88, 245, 174, 0.85),
+      0 0 32px rgba(68, 224, 155, 0.65),
+      0 0 52px rgba(255, 158, 207, 0.45);
+  }
+  50% {
+    text-shadow:
+      0 0 10px rgba(210, 255, 232, 1),
+      0 0 22px rgba(88, 245, 174, 0.95),
+      0 0 42px rgba(68, 224, 155, 0.78),
+      0 0 64px rgba(255, 158, 207, 0.62);
+  }
 }
 
 /* --- Animations --- */
@@ -286,7 +417,7 @@
   }
 }
 .animate-vinyl {
-  animation: vinylSpin 7s linear infinite;
+  animation: vinylSpin 7.5s linear infinite;
 }
 
 @keyframes floatGentle {
@@ -307,7 +438,7 @@
     transform: scale(0.4) rotate(0deg);
   }
   50% {
-    opacity: 0.9;
+    opacity: 0.92;
     transform: scale(1.1) rotate(90deg);
   }
   100% {
@@ -330,7 +461,7 @@
   }
 }
 .animate-page-flip {
-  animation: pageFlipIn 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: pageFlipIn 440ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes stampThud {
@@ -363,7 +494,7 @@
   }
   75% {
     transform: translateX(145px) translateY(-22px) rotate(8deg);
-    opacity: 0.75;
+    opacity: 0.78;
   }
   100% {
     transform: translateX(220px) translateY(-6px) rotate(10deg);
@@ -443,9 +574,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(94, 140, 78, 0.35);
+  background: rgba(63, 107, 58, 0.32);
   border-radius: 999px;
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(185, 220, 154, 0.25);
+  background: rgba(205, 235, 214, 0.24);
 }

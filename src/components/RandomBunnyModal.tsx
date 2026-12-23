@@ -90,7 +90,7 @@ export function RandomBunnyModal({ characters, onClose, onOpenCharacter }: Rando
                 />
               </div>
               <p className="mt-3 font-note text-lg text-[#34543A] dark:text-[#EDF6EE]">
-                Hôm nay bạn chưa biết gặp ai? Chọn một chiếc ô nhỏ cho bé thỏ nhé!
+                Hôm nay cậu chưa biết gặp ai? Chọn một chiếc ô nhỏ cho bé thỏ nhé!
               </p>
             </div>
 
@@ -126,7 +126,7 @@ export function RandomBunnyModal({ characters, onClose, onOpenCharacter }: Rando
               </div>
             </div>
             <p className="font-cute text-lg font-bold text-[#3F6B3A] dark:text-[#CDEBD6] px-2">
-              Con thỏ sẽ đem đến cho bạn một chàng hoàng tử bất ngờ...
+              Con thỏ sẽ đem đến cho cậu một chàng hoàng tử bất ngờ...
             </p>
           </div>
         ) : (

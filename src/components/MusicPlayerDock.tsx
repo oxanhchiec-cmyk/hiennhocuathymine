@@ -20,11 +20,20 @@ import { MiniVinylSvg, WashiTape } from './ScrapbookArt';
 interface MusicPlayerDockProps {
   tracks: MusicTrack[];
   autoStartTrigger: boolean;
+  externalOpen?: boolean;
+  onExternalOpenChange?: (open: boolean) => void;
+  hideFloatingBar?: boolean;
 }
 
 const LOCAL_TRACKS_KEY = 'thymine_user_tracks_v1';
 
-export function MusicPlayerDock({ tracks, autoStartTrigger }: MusicPlayerDockProps) {
+export function MusicPlayerDock({
+  tracks,
+  autoStartTrigger,
+  externalOpen,
+  onExternalOpenChange,
+  hideFloatingBar = false,
+}: MusicPlayerDockProps) {
   const [userTracks, setUserTracks] = useState<MusicTrack[]>(() => {
     try {
       const saved = window.localStorage.getItem(LOCAL_TRACKS_KEY);
@@ -40,8 +49,14 @@ export function MusicPlayerDock({ tracks, autoStartTrigger }: MusicPlayerDockPro
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [internalExpanded, setInternalExpanded] = useState(false);
   const [minimized, setMinimized] = useState(false);
+  const expanded = externalOpen !== undefined ? externalOpen : internalExpanded;
+  const setExpanded = (val: boolean | ((prev: boolean) => boolean)) => {
+    const next = typeof val === 'function' ? val(expanded) : val;
+    setInternalExpanded(next);
+    onExternalOpenChange?.(next);
+  };
   const [showAddForm, setShowAddForm] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newUrl, setNewUrl] = useState('');
@@ -130,7 +145,7 @@ export function MusicPlayerDock({ tracks, autoStartTrigger }: MusicPlayerDockPro
     const track: MusicTrack = {
       id: `user-${Date.now()}`,
       title: newTitle.trim() || 'Giai điệu tự thêm',
-      artist: 'Danh sách của bạn',
+      artist: 'Danh sách của cậu',
       sourceType: detected.sourceType,
       url: detected.embedUrl,
       addedBy: 'user',
@@ -313,7 +328,7 @@ export function MusicPlayerDock({ tracks, autoStartTrigger }: MusicPlayerDockPro
         )}
 
         {/* Compact Vinyl Pill Bar OR Minimized Tiny Vinyl Button */}
-        {minimized ? (
+        {!hideFloatingBar && (minimized ? (
           <button
             type="button"
             onClick={() => setMinimized(false)}
@@ -395,7 +410,7 @@ export function MusicPlayerDock({ tracks, autoStartTrigger }: MusicPlayerDockPro
               <Minus className="h-4 w-4" />
             </button>
           </div>
-        )}
+        ))}
       </div>
     </>
   );

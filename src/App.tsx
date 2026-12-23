@@ -21,7 +21,7 @@ import {
   CharacterPublic,
   IntroStep,
 } from './types';
-import { isNewCharacter } from './utils/links';
+import { isNewCharacter, resolveImageUrl } from './utils/links';
 import { EntryGate } from './components/EntryGate';
 import { IntroNotebook } from './components/IntroNotebook';
 import { MusicPlayerDock } from './components/MusicPlayerDock';
@@ -34,6 +34,7 @@ import { TipsVault } from './components/TipsVault';
 import { AdminPanel } from './components/AdminPanel';
 import { SparkleLayer } from './components/SparkleLayer';
 import {
+  BUNNY_MASCOT_URL,
   ChamomileSvg,
   FabricButtonPin,
   LotusBlossomSvg,
@@ -105,7 +106,7 @@ export default function App() {
       setData(payload);
       setLoadError('');
     } catch {
-      setLoadError('Không thể kết nối tới Hiên Nhỏ. Bạn vui lòng tải lại trang nhé.');
+      setLoadError('Không thể kết nối tới Hiên Nhỏ. Cậu vui lòng tải lại trang nhé.');
     } finally {
       setLoading(false);
     }
@@ -527,7 +528,7 @@ export default function App() {
                       title: 'Top 3 được yêu thích',
                       titleClass: 'text-[#A8486D] dark:text-[#F2A7C3]',
                       icon: <Heart className="h-5 w-5" />,
-                      emptyText: 'Chưa có lượt yêu thích nào — hãy thả tim cho nhân vật bạn thích nhé.',
+                      emptyText: 'Chưa có lượt yêu thích nào — hãy thả tim cho nhân vật cậu thích nhé.',
                       items: data.stats.top3Favorites.map((it) => ({
                         id: it.id,
                         name: it.name,
@@ -618,7 +619,7 @@ export default function App() {
                   })}
                 </section>
 
-                {/* Polaroid Character Cards Grid */}
+                {/* Character Scrapbook Cards Grid */}
                 <section>
                   {filteredCharacters.length === 0 ? (
                     <div className="torn-paper-card paper-grid rounded-3xl py-16 text-center px-4">
@@ -641,14 +642,17 @@ export default function App() {
                       )}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 gap-8 pt-2 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="mx-auto grid max-w-4xl grid-cols-1 gap-7 pt-2 md:grid-cols-2">
                       {filteredCharacters.map((char, idx) => (
                         <CharacterCard
                           key={char.id}
                           character={char}
                           index={idx}
+                          adminToken={adminToken}
                           onOpen={(c) => setOpenCharId(c.id)}
                           onToggleFavorite={handleToggleFavorite}
+                          onRecordClick={handleRecordClick}
+                          onCommentAdded={fetchBootstrap}
                         />
                       ))}
                     </div>
@@ -663,10 +667,10 @@ export default function App() {
                 <section className="torn-paper-card paper-grid relative rounded-3xl p-5 sm:p-7">
                   <WashiTape variant="pink" className="absolute left-8 -top-3 w-24 -rotate-2" />
                   <h1 className="font-display text-3xl text-[#3F6B3A] dark:text-[#CDEBD6]">
-                    Góc Yêu Thích Của Bạn
+                    Góc Yêu Thích Của Cậu
                   </h1>
                   <p className="mt-1 font-note text-base text-[#4E6F53] dark:text-[#D5E6D8]">
-                    Danh sách này chỉ mình bạn xem và được đồng bộ tự động theo địa chỉ IP / wifi đang dùng.
+                    Nơi lưu giữ những nhân vật cậu đã thả tim.
                   </p>
                 </section>
 
@@ -674,7 +678,7 @@ export default function App() {
                   <div className="torn-paper-card paper-grid rounded-3xl py-16 text-center px-4">
                     <LotusBlossomSvg size={50} className="mx-auto mb-3 opacity-80" />
                     <p className="font-cute text-xl font-bold text-[#3F6B3A] dark:text-[#CDEBD6]">
-                      Bạn chưa thả tim nhân vật nào nè
+                      Cậu chưa thả tim nhân vật nào nè
                     </p>
                     <button
                       type="button"
@@ -685,16 +689,74 @@ export default function App() {
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 gap-8 pt-2 sm:grid-cols-2 lg:grid-cols-3">
-                    {favoriteCharacters.map((char, idx) => (
-                      <CharacterCard
-                        key={char.id}
-                        character={char}
-                        index={idx}
-                        onOpen={(c) => setOpenCharId(c.id)}
-                        onToggleFavorite={handleToggleFavorite}
-                      />
-                    ))}
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                    {favoriteCharacters.map((char) => {
+                      const imgSrc = char.avatarUrl ? resolveImageUrl(char.avatarUrl) : '';
+                      return (
+                        <article
+                          key={char.id}
+                          onClick={() => setOpenCharId(char.id)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setOpenCharId(char.id);
+                            }
+                          }}
+                          className="group relative flex cursor-pointer flex-col rounded-2xl border-2 border-white bg-[#FFFCF7] p-2 shadow-sm transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-[#CDEBD6]/20 dark:bg-[#233828]"
+                        >
+                          <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#CDEBD6]/35 dark:bg-[#1a2c1e]">
+                            {imgSrc ? (
+                              <img
+                                src={imgSrc}
+                                alt={char.name}
+                                referrerPolicy="no-referrer"
+                                onError={(e) => {
+                                  const el = e.currentTarget;
+                                  if (el.src !== window.location.origin + BUNNY_MASCOT_URL) {
+                                    el.src = BUNNY_MASCOT_URL;
+                                  }
+                                }}
+                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center bg-[#FBF3EA] dark:bg-[#1f3324]">
+                                <img
+                                  src={BUNNY_MASCOT_URL}
+                                  alt=""
+                                  aria-hidden="true"
+                                  className="h-3/4 w-3/4 object-contain opacity-85 mix-blend-multiply dark:mix-blend-normal"
+                                />
+                              </div>
+                            )}
+
+                            <button
+                              type="button"
+                              aria-label={`Bỏ thích ${char.name}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleToggleFavorite(char.id);
+                              }}
+                              className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-[#D46F96] shadow-sm transition-transform hover:scale-110 dark:bg-[#1a2b1e]/90 dark:text-[#F2A7C3]"
+                            >
+                              <Heart className="h-4 w-4 fill-current" />
+                            </button>
+                          </div>
+
+                          <div className="mt-2 px-0.5">
+                            <h3 className="truncate font-cute text-sm font-bold text-[#34543A] dark:text-[#EDF6EE]">
+                              {char.name}
+                            </h3>
+                            {char.tags.length > 0 && (
+                              <p className="mt-0.5 truncate text-[11px] font-medium text-[#5E8C4E] dark:text-[#B9DC9A]">
+                                {char.tags.slice(0, 2).join(' · ')}
+                              </p>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
                 )}
               </div>

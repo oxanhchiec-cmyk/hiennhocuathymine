@@ -83,10 +83,10 @@ export function EntryGate({ siteConfig, darkMode, onToggleDarkMode, onConfirm }:
           />
 
           <div className="pr-14 sm:pr-20">
-            <p className="font-note text-base text-[#5E8C4E] dark:text-[#B9DC9A]">
-              Chào bạn đến với sổ tay của
+            <p className="gate-neon-sub text-xl sm:text-2xl leading-snug">
+              Chào mừng các cậu đến với
             </p>
-            <h1 className="mt-1 font-display text-3xl sm:text-4xl leading-tight text-[#3F6B3A] dark:text-[#CDEBD6]">
+            <h1 className="gate-neon-title mt-1 text-4xl sm:text-5xl leading-[1.18] tracking-wide">
               {siteConfig.brandTitle}
             </h1>
           </div>
@@ -101,11 +101,11 @@ export function EntryGate({ siteConfig, darkMode, onToggleDarkMode, onConfirm }:
             <div className="flex items-start gap-3">
               <ShieldAlert className="mt-1 h-5 w-5 shrink-0 text-[#C85A82] dark:text-[#F2A7C3]" />
               <div className="space-y-2.5 text-base leading-relaxed text-[#34543A] dark:text-[#EDF6EE]">
-                <p className="font-cute text-lg font-bold text-[#3F6B3A] dark:text-[#CDEBD6]">
-                  Chào mừng cậu đến Hiên Nhỏ Của Thymine
+                <p className="gate-neon-sub text-2xl leading-snug">
+                  Chào mừng các cậu đến với Hiên Nhỏ Của Thymine
                 </p>
                 <p>
-                  Chào mừng cậu đến Hiên Nhỏ Của Thymine, nơi đây sẽ là nơi Thymine lưu trữ các cậu trai nhà Thy. Sẽ có cả nội dung 18+ và không vậy nên bạn hãy cân nhắc lựa chọn nội dung phù hợp với lứa tuổi nhé!
+                  Nơi đây là góc nhỏ Thymine lưu trữ các cậu trai nhà Thy. Sẽ có cả nội dung 18+ và không, vậy nên các cậu hãy cân nhắc lựa chọn nội dung phù hợp với lứa tuổi nhé!
                 </p>
               </div>
             </div>
@@ -126,7 +126,7 @@ export function EntryGate({ siteConfig, darkMode, onToggleDarkMode, onConfirm }:
               </span>
             </button>
 
-            <span className="font-note text-base text-[#5E8C4E] dark:text-[#B9DC9A]">
+            <span className="font-script text-xl text-[#2E8C62] drop-shadow-[0_0_8px_rgba(116,238,176,0.55)] dark:text-[#D9FFEC] dark:drop-shadow-[0_0_10px_rgba(92,245,176,0.75)]">
               {stamped ? 'Đã đóng dấu · Đang lật mở sổ tay...' : 'Chạm con tem để đóng dấu vào hiên nhé'}
             </span>
           </div>

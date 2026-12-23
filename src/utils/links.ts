@@ -40,7 +40,14 @@ export function extractGoogleDriveFileId(raw: string): string | null {
 export function resolveImageUrl(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  if (trimmed.startsWith('/src/assets/') || trimmed.startsWith('/api/uploads/')) return trimmed;
+  if (
+    !trimmed.includes('..') &&
+    (trimmed.startsWith('/src/assets/') ||
+      trimmed.startsWith('/api/uploads/') ||
+      trimmed.startsWith('/assets/aistudio/'))
+  ) {
+    return trimmed;
+  }
   if (!isSafeHttpUrl(trimmed)) return '';
   const driveId = extractGoogleDriveFileId(trimmed);
   if (driveId) {

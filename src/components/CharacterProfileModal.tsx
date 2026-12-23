@@ -72,7 +72,7 @@ export function CharacterProfileModal({
       });
       const data = await res.json();
       if (!res.ok) {
-        setUnlockError(data.error || 'Chưa mở khóa được rồi, bạn thử lại nhé.');
+        setUnlockError(data.error || 'Chưa mở khóa được rồi, cậu thử lại nhé.');
       } else {
         setUnlockedUrls({
           characterUrl: data.characterUrl || '',
@@ -81,7 +81,7 @@ export function CharacterProfileModal({
         setUnlockPass('');
       }
     } catch {
-      setUnlockError('Lỗi kết nối, bạn thử lại sau nhé.');
+      setUnlockError('Lỗi kết nối, cậu thử lại sau nhé.');
     } finally {
       setUnlocking(false);
     }
@@ -237,9 +237,23 @@ export function CharacterProfileModal({
             </h2>
 
             {character.tags.length > 0 && (
-              <p className="mt-2 text-base font-semibold text-[#5E8C4E] dark:text-[#B9DC9A]">
-                {character.tags.join(' · ')}
-              </p>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {character.tags.map((tag) => {
+                  const isMature = /^(nsfw|r18|18\+)$/i.test(tag.trim());
+                  return (
+                    <span
+                      key={tag}
+                      className={`inline-block rounded-md border border-dashed px-2.5 py-0.5 text-xs font-bold leading-snug ${
+                        isMature
+                          ? 'border-[#E59CB6] bg-[#FCE7EE] text-[#9A3558] dark:border-[#d48ba6]/55 dark:bg-[#4c2b38] dark:text-[#f7cedc]'
+                          : 'border-[#8DBB74]/55 bg-[#EAF6EE] text-[#3F6B3A] dark:border-[#8DBB74]/40 dark:bg-[#28422f] dark:text-[#CDEBD6]'
+                      }`}
+                    >
+                      {tag}
+                    </span>
+                  );
+                })}
+              </div>
             )}
 
             <div className="mt-4 rounded-2xl bg-white/90 p-5 text-base leading-relaxed text-[#34543A] border border-[#8DBB74]/25 dark:bg-[#233828] dark:border-[#CDEBD6]/15 dark:text-[#EDF6EE]">
@@ -358,7 +372,7 @@ export function CharacterProfileModal({
 
                   {copiedKey && (
                     <p className="text-center font-note text-sm font-bold text-[#3F6B3A] dark:text-[#B9DC9A]">
-                      Đã sao chép link! Bạn có thể dán thẳng lên Google nhé.
+                      Đã sao chép link! Cậu có thể dán thẳng lên trình duyệt nhé.
                     </p>
                   )}
                 </div>
@@ -379,7 +393,7 @@ export function CharacterProfileModal({
               maxLength={50}
               value={authorName}
               onChange={(e) => setAuthorName(e.target.value)}
-              placeholder="Tên của bạn (để trống sẽ là Khách ghé hiên)"
+              placeholder="Tên của cậu (để trống sẽ là Khách ghé hiên)"
               className="w-full min-h-[44px] rounded-xl border border-[#8DBB74]/50 bg-[#FFFCF7] px-3.5 text-base text-[#34543A] focus:outline-none focus:ring-2 focus:ring-[#5E8C4E] dark:bg-[#1c2e20] dark:text-[#EDF6EE]"
             />
             <textarea
@@ -408,7 +422,7 @@ export function CharacterProfileModal({
           <div className="mt-4 space-y-3">
             {character.comments.length === 0 ? (
               <p className="py-5 text-center font-note text-base text-[#5E8C4E] dark:text-[#B9DC9A]">
-                Chưa có lời nhắn nào cho nhân vật này — bạn hãy là người đầu tiên nhé.
+                Chưa có lời nhắn nào cho nhân vật này — cậu hãy là người đầu tiên nhé.
               </p>
             ) : (
               character.comments.map((cmt) => (
