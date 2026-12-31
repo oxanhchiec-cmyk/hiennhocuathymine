@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
+import { Pool } from 'pg';
 import { fileURLToPath } from 'url';
 
 dotenv.config();
@@ -20,12 +21,30 @@ if (!STORE_PATH.startsWith(DATA_DIR + path.sep) || !UPLOADS_DIR.startsWith(DATA_
   throw new Error('Invalid store path');
 }
 
-const IP_SECRET =
-  process.env.IP_HASH_SECRET && process.env.IP_HASH_SECRET.trim().length > 0
-    ? process.env.IP_HASH_SECRET.trim()
-    : crypto.randomBytes(32).toString('hex');
+const IP_SECRET_PATH = path.resolve(DATA_DIR, '.ip-secret');
+function loadOrCreateIpSecret(): string {
+  if (process.env.IP_HASH_SECRET && process.env.IP_HASH_SECRET.trim().length > 0) {
+    return process.env.IP_HASH_SECRET.trim();
+  }
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    if (fs.existsSync(IP_SECRET_PATH)) {
+      const saved = fs.readFileSync(IP_SECRET_PATH, 'utf-8').trim();
+      if (saved.length >= 32) return saved;
+    }
+    const generated = crypto.randomBytes(32).toString('hex');
+    fs.writeFileSync(IP_SECRET_PATH, generated, { encoding: 'utf-8', mode: 0o600 });
+    return generated;
+  } catch {
+    return crypto.randomBytes(32).toString('hex');
+  }
+}
 
-const ENV_ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || '').trim();
+let IP_SECRET = loadOrCreateIpSecret();
+const DATABASE_URL = (process.env.DATABASE_URL || '').trim();
+const HAS_ENV_IP_SECRET = Boolean(process.env.IP_HASH_SECRET && process.env.IP_HASH_SECRET.trim().length > 0);
 
 // --- Types ---
 type NoteColor = 'cream' | 'mint' | 'pink' | 'butter' | 'sage';
@@ -274,42 +293,13 @@ function sanitizeTags(raw: unknown): string[] {
   return out;
 }
 
-// --- In-memory Admin Session Tokens (never persisted on client localStorage) ---
-const adminSessions = new Map<string, number>(); // token -> expiresAtMs
-const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
-
-function issueAdminToken(): string {
-  const token = crypto.randomBytes(32).toString('hex');
-  adminSessions.set(token, Date.now() + SESSION_TTL_MS);
-  return token;
+// --- Admin login removed: edits are managed directly in source/database ---
+function isAdminRequest(_req: Request): boolean {
+  return false;
 }
 
-function extractBearerToken(req: Request): string {
-  const header = req.headers.authorization;
-  if (typeof header === 'string' && header.startsWith('Bearer ')) {
-    return header.slice(7).trim();
-  }
-  return '';
-}
-
-function isAdminRequest(req: Request): boolean {
-  const token = extractBearerToken(req);
-  if (!token) return false;
-  const expiresAt = adminSessions.get(token);
-  if (!expiresAt) return false;
-  if (Date.now() > expiresAt) {
-    adminSessions.delete(token);
-    return false;
-  }
-  return true;
-}
-
-function requireAdmin(req: Request, res: Response, next: NextFunction): void {
-  if (!isAdminRequest(req)) {
-    res.status(401).json({ error: 'Vui lòng xác minh mật khẩu quản trị.' });
-    return;
-  }
-  next();
+function requireAdmin(_req: Request, res: Response, _next: NextFunction): void {
+  res.status(404).json({ error: 'Trang quản trị đã được tắt.' });
 }
 
 // --- Default Store Data (Strictly ZERO fake hearts, comments, clicks, or forum posts) ---
@@ -574,11 +564,11 @@ function loadStore(): StoreData {
     console.error('Failed to read store, initializing default:', err);
   }
   const fresh = createDefaultStore();
-  saveStore(fresh);
+  saveStoreLocal(fresh);
   return fresh;
 }
 
-function saveStore(data: StoreData): void {
+function saveStoreLocal(data: StoreData): void {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
@@ -590,7 +580,115 @@ function saveStore(data: StoreData): void {
   fs.renameSync(tmpPath, STORE_PATH);
 }
 
-const store: StoreData = loadStore();
+let dbPool: Pool | null = null;
+let dbWriteQueue: Promise<void> = Promise.resolve();
+
+function mergeStoreWithFallback(parsed: Partial<StoreData>): StoreData {
+  const fallback = createDefaultStore();
+  return {
+    siteConfig: { ...fallback.siteConfig, ...(parsed.siteConfig || {}) },
+    characters: Array.isArray(parsed.characters) ? parsed.characters : fallback.characters,
+    announcements: Array.isArray(parsed.announcements) ? parsed.announcements : fallback.announcements,
+    tags: Array.isArray(parsed.tags) ? parsed.tags : fallback.tags,
+    tracks: Array.isArray(parsed.tracks) ? parsed.tracks : fallback.tracks,
+    topics: Array.isArray(parsed.topics) ? parsed.topics : [],
+    tips: Array.isArray(parsed.tips) ? parsed.tips : fallback.tips,
+    favoritesByIp:
+      parsed.favoritesByIp && typeof parsed.favoritesByIp === 'object' ? parsed.favoritesByIp : {},
+    visits: typeof parsed.visits === 'number' && Number.isFinite(parsed.visits) ? parsed.visits : 0,
+    adminAuth: parsed.adminAuth || null,
+  };
+}
+
+function isLocalDbHost(connStr: string): boolean {
+  try {
+    const parsed = new URL(connStr);
+    const h = parsed.hostname.toLowerCase();
+    return h === 'localhost' || h === '127.0.0.1';
+  } catch {
+    return false;
+  }
+}
+
+async function initDatabase(): Promise<void> {
+  if (!DATABASE_URL) return;
+  try {
+    const pool = new Pool({
+      connectionString: DATABASE_URL,
+      ssl: isLocalDbHost(DATABASE_URL) ? false : { rejectUnauthorized: false },
+      max: 3,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 10000,
+    });
+
+    await pool.query(
+      `CREATE TABLE IF NOT EXISTS app_state (
+        id TEXT PRIMARY KEY,
+        data JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`,
+    );
+
+    const mainRes = await pool.query('SELECT data FROM app_state WHERE id = $1', ['main']);
+    if (mainRes.rows.length > 0 && mainRes.rows[0].data && typeof mainRes.rows[0].data === 'object') {
+      store = mergeStoreWithFallback(mainRes.rows[0].data as Partial<StoreData>);
+    } else {
+      await pool.query(
+        `INSERT INTO app_state (id, data, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`,
+        ['main', JSON.stringify(store)],
+      );
+    }
+
+    if (!HAS_ENV_IP_SECRET) {
+      const secretRes = await pool.query('SELECT data FROM app_state WHERE id = $1', ['ip_secret']);
+      const savedSecret = secretRes.rows[0]?.data?.secret;
+      if (typeof savedSecret === 'string' && savedSecret.length >= 32) {
+        IP_SECRET = savedSecret;
+      } else {
+        await pool.query(
+          `INSERT INTO app_state (id, data, updated_at)
+           VALUES ($1, $2::jsonb, NOW())
+           ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`,
+          ['ip_secret', JSON.stringify({ secret: IP_SECRET })],
+        );
+      }
+    }
+
+    dbPool = pool;
+    console.log('Connected to PostgreSQL database for persistent storage.');
+  } catch (err) {
+    console.error('Failed to connect to PostgreSQL (falling back to local JSON store):', err instanceof Error ? err.message : err);
+    dbPool = null;
+  }
+}
+
+function enqueueDbSave(snapshotJson: string): void {
+  if (!dbPool) return;
+  const activePool = dbPool;
+  dbWriteQueue = dbWriteQueue
+    .then(async () => {
+      await activePool.query(
+        `INSERT INTO app_state (id, data, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`,
+        ['main', snapshotJson],
+      );
+    })
+    .catch((err) => {
+      console.error('Database write failed:', err instanceof Error ? err.message : err);
+    });
+}
+
+function saveStore(data: StoreData): void {
+  saveStoreLocal(data);
+  if (dbPool) {
+    enqueueDbSave(JSON.stringify(data));
+  }
+}
+
+let store: StoreData = loadStore();
 
 // --- Real-Time SSE Clients ---
 const sseClients = new Set<Response>();
@@ -739,15 +837,14 @@ function buildBootstrapPayload(req: Request) {
       })),
     tips: store.tips,
     stats: computeStats(),
-    adminConfigured: Boolean(ENV_ADMIN_PASSWORD || store.adminAuth),
-    adminEnvManaged: Boolean(ENV_ADMIN_PASSWORD),
+    adminConfigured: false,
+    adminEnvManaged: false,
   };
 }
 
 // --- Express App ---
 const app = express();
 app.set('trust proxy', 1);
-app.use('/api/admin/upload-image', express.json({ limit: '8mb' }));
 app.use(express.json({ limit: '512kb' }));
 
 // Serve uploaded character images safely
@@ -1076,440 +1173,15 @@ app.delete('/api/forum/topics/:topicId/replies/:replyId', (req, res) => {
   res.json({ ok: true });
 });
 
-// --- Admin Auth ---
-app.get('/api/admin/status', (req, res) => {
-  res.json({
-    configured: Boolean(ENV_ADMIN_PASSWORD || store.adminAuth),
-    envManaged: Boolean(ENV_ADMIN_PASSWORD),
-    authenticated: isAdminRequest(req),
-  });
-});
-
-// One-time bootstrap claim when ADMIN_PASSWORD env var is not configured
-app.post('/api/admin/setup', (req, res) => {
-  if (ENV_ADMIN_PASSWORD) {
-    res.status(409).json({ error: 'Mật khẩu quản trị đã được cấu hình qua biến môi trường máy chủ.' });
-    return;
-  }
-  if (store.adminAuth) {
-    res.status(409).json({ error: 'Mật khẩu quản trị đã được thiết lập trước đó.' });
-    return;
-  }
-  const password = clampString(req.body?.password, 128);
-  if (password.length < 6) {
-    res.status(400).json({ error: 'Mật khẩu cần tối thiểu 6 ký tự.' });
-    return;
-  }
-  store.adminAuth = hashSecret(password);
-  saveStore(store);
-  const token = issueAdminToken();
-  res.json({ token, configured: true });
-});
-
-app.post('/api/admin/login', (req, res) => {
-  const password = clampString(req.body?.password, 128);
-  if (!password) {
-    res.status(400).json({ error: 'Vui lòng nhập mật khẩu quản trị.' });
-    return;
-  }
-  let valid = false;
-  if (ENV_ADMIN_PASSWORD) {
-    valid = safeCompareStrings(password, ENV_ADMIN_PASSWORD);
-  } else if (store.adminAuth) {
-    valid = verifySecret(password, store.adminAuth.salt, store.adminAuth.hash);
-  } else {
-    res.status(409).json({ error: 'Chưa thiết lập mật khẩu quản trị lần đầu.' });
-    return;
-  }
-
-  if (!valid) {
-    res.status(401).json({ error: 'Mật khẩu chưa chính xác.' });
-    return;
-  }
-  const token = issueAdminToken();
-  res.json({ token });
-});
-
-app.post('/api/admin/logout', (req, res) => {
-  const token = extractBearerToken(req);
-  if (token) adminSessions.delete(token);
-  res.json({ ok: true });
-});
-
-// --- Admin CRUD: Site Config (header, footer, intro) ---
-app.put('/api/admin/config', requireAdmin, (req, res) => {
-  const body = req.body || {};
-  const next: SiteConfig = {
-    brandTitle: clampString(body.brandTitle, 80) || store.siteConfig.brandTitle,
-    headerSubtitle: clampString(body.headerSubtitle, 140),
-    footerNote: clampString(body.footerNote, 240),
-    discordUrl: sanitizeUrl(body.discordUrl),
-    pageUrl: sanitizeUrl(body.pageUrl),
-    introGgaiTitle: clampString(body.introGgaiTitle, 100) || store.siteConfig.introGgaiTitle,
-    introGgaiBody: clampString(body.introGgaiBody, 1200) || store.siteConfig.introGgaiBody,
-    introGuideTitle: clampString(body.introGuideTitle, 100) || store.siteConfig.introGuideTitle,
-    introGuideBody: clampString(body.introGuideBody, 1200) || store.siteConfig.introGuideBody,
-    introThymineTitle: clampString(body.introThymineTitle, 100) || store.siteConfig.introThymineTitle,
-    introThymineBody: clampString(body.introThymineBody, 1200) || store.siteConfig.introThymineBody,
-    shareIdeaTitle: clampString(body.shareIdeaTitle, 100) || store.siteConfig.shareIdeaTitle,
-    shareIdeaSubtitle: clampString(body.shareIdeaSubtitle, 500),
-    tipsTitle: clampString(body.tipsTitle, 100) || store.siteConfig.tipsTitle,
-    tipsSubtitle: clampString(body.tipsSubtitle, 500),
-  };
-  store.siteConfig = next;
-  saveStore(store);
-  broadcastEvent('sync', { scope: 'config' });
-  res.json(store.siteConfig);
-});
-
-// --- Admin Image Upload (from Gallery / Files) ---
-app.post('/api/admin/upload-image', requireAdmin, (req, res) => {
-  const dataUrl = typeof req.body?.dataUrl === 'string' ? req.body.dataUrl.trim() : '';
-  const match = dataUrl.match(/^data:image\/(jpeg|jpg|png|webp|gif);base64,([A-Za-z0-9+/=]+)$/);
-  if (!match) {
-    res.status(400).json({ error: 'Chỉ hỗ trợ ảnh JPG, PNG, WebP hoặc GIF.' });
-    return;
-  }
-  let buffer: Buffer;
-  try {
-    buffer = Buffer.from(match[2], 'base64');
-  } catch {
-    res.status(400).json({ error: 'Dữ liệu ảnh không hợp lệ.' });
-    return;
-  }
-  const MAX_BYTES = 5 * 1024 * 1024;
-  if (buffer.length === 0 || buffer.length > MAX_BYTES) {
-    res.status(400).json({ error: 'Dung lượng ảnh tối đa 5MB.' });
-    return;
-  }
-  const format = detectImageFormat(buffer);
-  if (!format) {
-    res.status(400).json({ error: 'Định dạng tệp ảnh không được hỗ trợ.' });
-    return;
-  }
-  if (!fs.existsSync(UPLOADS_DIR)) {
-    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-  }
-  const filename = `${crypto.randomUUID()}.${format.ext}`;
-  const targetPath = path.resolve(UPLOADS_DIR, filename);
-  if (!targetPath.startsWith(UPLOADS_DIR + path.sep)) {
-    res.status(400).json({ error: 'Đường dẫn tệp không hợp lệ.' });
-    return;
-  }
-  fs.writeFileSync(targetPath, buffer);
-  res.status(201).json({ url: `/api/uploads/${filename}` });
-});
-
-// --- Admin CRUD: Characters ---
-app.get('/api/admin/characters', requireAdmin, (req, res) => {
-  const ipHash = getClientIpHash(req);
-  res.json(store.characters.map((c) => serializeCharacterAdmin(c, ipHash)));
-});
-
-app.post('/api/admin/characters', requireAdmin, (req, res) => {
-  const body = req.body || {};
-  const name = clampString(body.name, 80);
-  if (!name) {
-    res.status(400).json({ error: 'Tên nhân vật không được để trống.' });
-    return;
-  }
-  const isPrivate = Boolean(body.isPrivate);
-  const lockPassword = clampString(body.lockPassword, 120);
-  const hashedLock = isPrivate && lockPassword ? hashSecret(lockPassword) : { salt: '', hash: '' };
-  const tags = sanitizeTags(body.tags);
-  for (const t of tags) {
-    if (!store.tags.some((x) => x.toLowerCase() === t.toLowerCase())) {
-      store.tags.push(t);
-    }
-  }
-
-  const char: StoredCharacter = {
-    id: `char-${crypto.randomUUID()}`,
-    name,
-    shortDescription: clampString(body.shortDescription, 220),
-    fullDescription: clampString(body.fullDescription, 3000),
-    avatarUrl: sanitizeAvatarUrl(body.avatarUrl),
-    tags,
-    plotUrl: sanitizeUrl(body.plotUrl),
-    characterUrl: sanitizeUrl(body.characterUrl),
-    linkLabel: clampString(body.linkLabel, 60) || 'Gặp gỡ nhân vật',
-    isPrivate,
-    lockTitle: clampString(body.lockTitle, 140),
-    lockHint: clampString(body.lockHint, 240),
-    lockPassSalt: hashedLock.salt,
-    lockPassHash: hashedLock.hash,
-    clicks: 0,
-    createdAt: new Date().toISOString(),
-    comments: [],
-  };
-  store.characters.unshift(char);
-  saveStore(store);
-  broadcastEvent('sync', { scope: 'characters' });
-  res.status(201).json(serializeCharacterAdmin(char, getClientIpHash(req)));
-});
-
-app.put('/api/admin/characters/:id', requireAdmin, (req, res) => {
-  const char = store.characters.find((c) => c.id === req.params.id);
-  if (!char) {
-    res.status(404).json({ error: 'Không tìm thấy nhân vật.' });
-    return;
-  }
-  const body = req.body || {};
-  const name = clampString(body.name, 80);
-  if (!name) {
-    res.status(400).json({ error: 'Tên nhân vật không được để trống.' });
-    return;
-  }
-  const tags = sanitizeTags(body.tags);
-  for (const t of tags) {
-    if (!store.tags.some((x) => x.toLowerCase() === t.toLowerCase())) {
-      store.tags.push(t);
-    }
-  }
-  char.name = name;
-  char.shortDescription = clampString(body.shortDescription, 220);
-  char.fullDescription = clampString(body.fullDescription, 3000);
-  char.avatarUrl = sanitizeAvatarUrl(body.avatarUrl);
-  char.tags = tags;
-  char.plotUrl = sanitizeUrl(body.plotUrl);
-  char.characterUrl = sanitizeUrl(body.characterUrl);
-  char.linkLabel = clampString(body.linkLabel, 60) || 'Gặp gỡ nhân vật';
-  char.isPrivate = Boolean(body.isPrivate);
-  char.lockTitle = clampString(body.lockTitle, 140);
-  char.lockHint = clampString(body.lockHint, 240);
-
-  const newLockPass = clampString(body.lockPassword, 120);
-  if (char.isPrivate && newLockPass) {
-    const hashed = hashSecret(newLockPass);
-    char.lockPassSalt = hashed.salt;
-    char.lockPassHash = hashed.hash;
-  } else if (!char.isPrivate) {
-    char.lockPassSalt = '';
-    char.lockPassHash = '';
-  }
-
-  saveStore(store);
-  broadcastEvent('sync', { scope: 'characters' });
-  res.json(serializeCharacterAdmin(char, getClientIpHash(req)));
-});
-
-app.delete('/api/admin/characters/:id', requireAdmin, (req, res) => {
-  const idx = store.characters.findIndex((c) => c.id === req.params.id);
-  if (idx === -1) {
-    res.status(404).json({ error: 'Không tìm thấy nhân vật.' });
-    return;
-  }
-  const removedId = store.characters[idx].id;
-  store.characters.splice(idx, 1);
-  // Clean up favorites referencing deleted character
-  for (const [ip, list] of Object.entries(store.favoritesByIp)) {
-    store.favoritesByIp[ip] = list.filter((id) => id !== removedId);
-  }
-  saveStore(store);
-  broadcastEvent('sync', { scope: 'characters' });
-  res.json({ ok: true });
-});
-
-// --- Admin CRUD: Tags ---
-app.post('/api/admin/tags', requireAdmin, (req, res) => {
-  const tag = clampString(req.body?.tag, 40);
-  if (!tag) {
-    res.status(400).json({ error: 'Tên thẻ không được để trống.' });
-    return;
-  }
-  if (!store.tags.some((t) => t.toLowerCase() === tag.toLowerCase())) {
-    store.tags.push(tag);
-    saveStore(store);
-    broadcastEvent('sync', { scope: 'tags' });
-  }
-  res.status(201).json({ tags: store.tags });
-});
-
-app.delete('/api/admin/tags/:tag', requireAdmin, (req, res) => {
-  const target = clampString(decodeURIComponent(req.params.tag), 40).toLowerCase();
-  store.tags = store.tags.filter((t) => t.toLowerCase() !== target);
-  saveStore(store);
-  broadcastEvent('sync', { scope: 'tags' });
-  res.json({ tags: store.tags });
-});
-
-// --- Admin CRUD: Music Tracks ---
-const ALLOWED_TRACK_TYPES = new Set<TrackSourceType>(['builtin', 'spotify', 'youtube', 'drive', 'audio']);
-
-app.post('/api/admin/tracks', requireAdmin, (req, res) => {
-  const title = clampString(req.body?.title, 100);
-  const artist = clampString(req.body?.artist, 80) || 'Góc nhạc Thymine';
-  const rawType = clampString(req.body?.sourceType, 20) as TrackSourceType;
-  const sourceType: TrackSourceType = ALLOWED_TRACK_TYPES.has(rawType) ? rawType : 'audio';
-  const rawUrl = clampString(req.body?.url, 1000);
-
-  if (!title || !rawUrl) {
-    res.status(400).json({ error: 'Vui lòng nhập tên bài hát và đường dẫn nhạc.' });
-    return;
-  }
-  if (sourceType !== 'builtin' && !isSafeHttpUrl(rawUrl)) {
-    res.status(400).json({ error: 'Đường dẫn nhạc không hợp lệ (chỉ chấp nhận http/https).' });
-    return;
-  }
-
-  const track: StoredTrack = {
-    id: `track-${crypto.randomUUID()}`,
-    title,
-    artist,
-    sourceType,
-    url: rawUrl,
-    addedBy: 'admin',
-    createdAt: new Date().toISOString(),
-  };
-  store.tracks.push(track);
-  saveStore(store);
-  broadcastEvent('sync', { scope: 'music' });
-  res.status(201).json(track);
-});
-
-app.put('/api/admin/tracks/:id', requireAdmin, (req, res) => {
-  const track = store.tracks.find((t) => t.id === req.params.id);
-  if (!track) {
-    res.status(404).json({ error: 'Không tìm thấy bài hát.' });
-    return;
-  }
-  const title = clampString(req.body?.title, 100);
-  const artist = clampString(req.body?.artist, 80);
-  const rawType = clampString(req.body?.sourceType, 20) as TrackSourceType;
-  const rawUrl = clampString(req.body?.url, 1000);
-  if (title) track.title = title;
-  if (artist) track.artist = artist;
-  if (ALLOWED_TRACK_TYPES.has(rawType)) track.sourceType = rawType;
-  if (rawUrl && (track.sourceType === 'builtin' || isSafeHttpUrl(rawUrl))) {
-    track.url = rawUrl;
-  }
-  saveStore(store);
-  broadcastEvent('sync', { scope: 'music' });
-  res.json(track);
-});
-
-app.delete('/api/admin/tracks/:id', requireAdmin, (req, res) => {
-  const idx = store.tracks.findIndex((t) => t.id === req.params.id);
-  if (idx === -1) {
-    res.status(404).json({ error: 'Không tìm thấy bài hát.' });
-    return;
-  }
-  store.tracks.splice(idx, 1);
-  saveStore(store);
-  broadcastEvent('sync', { scope: 'music' });
-  res.json({ ok: true });
-});
-
-// --- Admin CRUD: Announcements ---
-app.post('/api/admin/announcements', requireAdmin, (req, res) => {
-  const title = clampString(req.body?.title, 140);
-  const content = clampString(req.body?.content, 2000);
-  if (!title || !content) {
-    res.status(400).json({ error: 'Vui lòng nhập tiêu đề và nội dung thông báo.' });
-    return;
-  }
-  const ann: StoredAnnouncement = {
-    id: `ann-${crypto.randomUUID()}`,
-    title,
-    content,
-    createdAt: new Date().toISOString(),
-  };
-  store.announcements.unshift(ann);
-  saveStore(store);
-  broadcastEvent('sync', { scope: 'announcements' });
-  res.status(201).json(ann);
-});
-
-app.put('/api/admin/announcements/:id', requireAdmin, (req, res) => {
-  const ann = store.announcements.find((a) => a.id === req.params.id);
-  if (!ann) {
-    res.status(404).json({ error: 'Không tìm thấy thông báo.' });
-    return;
-  }
-  const title = clampString(req.body?.title, 140);
-  const content = clampString(req.body?.content, 2000);
-  if (title) ann.title = title;
-  if (content) ann.content = content;
-  saveStore(store);
-  broadcastEvent('sync', { scope: 'announcements' });
-  res.json(ann);
-});
-
-app.delete('/api/admin/announcements/:id', requireAdmin, (req, res) => {
-  const idx = store.announcements.findIndex((a) => a.id === req.params.id);
-  if (idx === -1) {
-    res.status(404).json({ error: 'Không tìm thấy thông báo.' });
-    return;
-  }
-  store.announcements.splice(idx, 1);
-  saveStore(store);
-  broadcastEvent('sync', { scope: 'announcements' });
-  res.json({ ok: true });
-});
-
-// --- Admin CRUD: Tips & Commands Vault ---
-app.post('/api/admin/tips', requireAdmin, (req, res) => {
-  const title = clampString(req.body?.title, 140);
-  const content = clampString(req.body?.content, 2000);
-  const code = clampString(req.body?.code, 1000);
-  const category = req.body?.category === 'command' ? 'command' : 'tip';
-  if (!title || !content) {
-    res.status(400).json({ error: 'Vui lòng nhập tiêu đề và nội dung.' });
-    return;
-  }
-  const item: StoredTip = {
-    id: `tip-${crypto.randomUUID()}`,
-    category,
-    title,
-    content,
-    code,
-    createdAt: new Date().toISOString(),
-  };
-  store.tips.push(item);
-  saveStore(store);
-  broadcastEvent('sync', { scope: 'tips' });
-  res.status(201).json(item);
-});
-
-app.put('/api/admin/tips/:id', requireAdmin, (req, res) => {
-  const item = store.tips.find((t) => t.id === req.params.id);
-  if (!item) {
-    res.status(404).json({ error: 'Không tìm thấy mục này.' });
-    return;
-  }
-  const title = clampString(req.body?.title, 140);
-  const content = clampString(req.body?.content, 2000);
-  const code = clampString(req.body?.code, 1000);
-  if (title) item.title = title;
-  if (content) item.content = content;
-  item.code = code;
-  if (req.body?.category === 'command' || req.body?.category === 'tip') {
-    item.category = req.body.category;
-  }
-  saveStore(store);
-  broadcastEvent('sync', { scope: 'tips' });
-  res.json(item);
-});
-
-app.delete('/api/admin/tips/:id', requireAdmin, (req, res) => {
-  const idx = store.tips.findIndex((t) => t.id === req.params.id);
-  if (idx === -1) {
-    res.status(404).json({ error: 'Không tìm thấy mục này.' });
-    return;
-  }
-  store.tips.splice(idx, 1);
-  saveStore(store);
-  broadcastEvent('sync', { scope: 'tips' });
-  res.json({ ok: true });
-});
-
-// --- Admin Live Stats ---
-app.get('/api/admin/stats', requireAdmin, (_req, res) => {
-  res.json(computeStats());
+// --- Admin login & CRUD disabled on public server ---
+app.use('/api/admin', (_req, res) => {
+  res.status(404).json({ error: 'Trang quản trị đã được tắt.' });
 });
 
 // --- Mount Vite Dev Server or Static Production Bundle ---
 async function startServer() {
+  await initDatabase();
+
   const isProd = process.env.NODE_ENV === 'production';
 
   if (!isProd) {
@@ -1527,8 +1199,24 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`Hiên Nhỏ của Thymine listening on http://localhost:${PORT}`);
+  });
+
+  const handleShutdown = async () => {
+    try {
+      await dbWriteQueue;
+      if (dbPool) await dbPool.end();
+    } catch {
+      // ignore
+    }
+    server.close(() => process.exit(0));
+  };
+  process.on('SIGTERM', () => {
+    void handleShutdown();
+  });
+  process.on('SIGINT', () => {
+    void handleShutdown();
   });
 }
 

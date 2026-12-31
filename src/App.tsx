@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BookMarked,
   ChevronDown,
@@ -31,7 +31,6 @@ import { CharacterProfileModal } from './components/CharacterProfileModal';
 import { RandomBunnyModal } from './components/RandomBunnyModal';
 import { ForumBoard } from './components/ForumBoard';
 import { TipsVault } from './components/TipsVault';
-import { AdminPanel } from './components/AdminPanel';
 import { SparkleLayer } from './components/SparkleLayer';
 import {
   BUNNY_MASCOT_URL,
@@ -68,11 +67,6 @@ export default function App() {
     }
   });
 
-  // In-memory Admin token ONLY (never stored in localStorage/sessionStorage)
-  const [adminToken, setAdminToken] = useState<string | null>(null);
-  const adminTokenRef = useRef<string | null>(null);
-  adminTokenRef.current = adminToken;
-
   // Main gallery search & filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
@@ -96,11 +90,7 @@ export default function App() {
 
   const fetchBootstrap = useCallback(async () => {
     try {
-      const headers: Record<string, string> = {};
-      if (adminTokenRef.current) {
-        headers.Authorization = `Bearer ${adminTokenRef.current}`;
-      }
-      const res = await fetch('/api/bootstrap', { headers });
+      const res = await fetch('/api/bootstrap');
       if (!res.ok) throw new Error('Không tải được dữ liệu máy chủ.');
       const payload = (await res.json()) as BootstrapPayload;
       setData(payload);
@@ -178,18 +168,6 @@ export default function App() {
     } catch {
       // ignore
     }
-  };
-
-  const handleLogoutAdmin = async () => {
-    if (adminToken) {
-      await fetch('/api/admin/logout', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${adminToken}` },
-      }).catch(() => {});
-    }
-    setAdminToken(null);
-    adminTokenRef.current = null;
-    fetchBootstrap();
   };
 
   const filteredCharacters = useMemo(() => {
@@ -342,18 +320,8 @@ export default function App() {
                 ))}
               </nav>
 
-              {/* Zone 3: Discreet tiny flower trigger + Dark/Light toggle */}
+              {/* Zone 3: Dark/Light toggle */}
               <div className="flex shrink-0 items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setView('admin')}
-                  aria-label="Bông hoa nhỏ"
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 hover:rotate-12 ${
-                    view === 'admin' ? 'opacity-100 ring-1 ring-[#F2A7C3]/70' : 'opacity-70 hover:opacity-100'
-                  }`}
-                >
-                  <ChamomileSvg size={18} />
-                </button>
                 <button
                   type="button"
                   onClick={() => setDarkMode((d) => !d)}
@@ -648,7 +616,7 @@ export default function App() {
                           key={char.id}
                           character={char}
                           index={idx}
-                          adminToken={adminToken}
+                          adminToken={null}
                           onOpen={(c) => setOpenCharId(c.id)}
                           onToggleFavorite={handleToggleFavorite}
                           onRecordClick={handleRecordClick}
@@ -768,7 +736,7 @@ export default function App() {
                 <ForumBoard
                   topics={data.topics}
                   siteConfig={data.siteConfig}
-                  adminToken={adminToken}
+                  adminToken={null}
                   onRefresh={fetchBootstrap}
                 />
               </div>
@@ -781,31 +749,6 @@ export default function App() {
               </div>
             )}
 
-            {/* VIEW: ADMIN PLANNER */}
-            {view === 'admin' && (
-              <div className="animate-page-flip">
-                <AdminPanel
-                  adminToken={adminToken}
-                  adminConfigured={data.adminConfigured}
-                  adminEnvManaged={data.adminEnvManaged}
-                  siteConfig={data.siteConfig}
-                  tags={data.tags}
-                  tracks={data.tracks}
-                  announcements={data.announcements}
-                  topics={data.topics}
-                  charactersPublic={data.characters}
-                  tips={data.tips}
-                  stats={data.stats}
-                  onAuthSuccess={(token) => {
-                    setAdminToken(token);
-                    adminTokenRef.current = token;
-                    fetchBootstrap();
-                  }}
-                  onLogout={handleLogoutAdmin}
-                  onRefreshAll={fetchBootstrap}
-                />
-              </div>
-            )}
           </main>
 
           {/* Footer with Social Links (Discord, Page) & Guide Link */}
@@ -913,7 +856,7 @@ export default function App() {
       {openCharacter && (
         <CharacterProfileModal
           character={openCharacter}
-          adminToken={adminToken}
+          adminToken={null}
           onClose={() => setOpenCharId(null)}
           onToggleFavorite={handleToggleFavorite}
           onRecordClick={handleRecordClick}

@@ -1,4 +1,4 @@
-export type AppView = 'gate' | 'intro' | 'main' | 'favorites' | 'forum' | 'tips' | 'admin';
+export type AppView = 'gate' | 'intro' | 'main' | 'favorites' | 'forum' | 'tips';
 
 export type IntroStep = 'ggai' | 'guide' | 'thymine';
 
